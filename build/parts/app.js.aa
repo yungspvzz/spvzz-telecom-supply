@@ -1,0 +1,370 @@
+/* Spvzz Telecom Supply — single-page frontend (vanilla JS, no build step) */
+'use strict';
+
+// ---------- state ----------
+const S = {
+  suppliers: [], buyers: [], orders: [], messages: [],
+  meta: null, settings: null, gmail: null,
+  order: null, route: { name: 'suppliers', id: null, query: new URLSearchParams() },
+  f: {
+    sup: { q: '', category: '', state: '', view: 'list' },
+    buy: { q: '', type: '', status: '', state: '' },
+    outbox: { status: 'all' },
+  },
+  loadError: '',
+};
+let modalOk = null;
+let usGeoCache = null;
+let mapSvgCache = null;
+
+const ORDER_STATUS = {
+  request: { label: 'Request', cls: 'st-slate' },
+  bom_received: { label: 'BOM received', cls: 'st-blue' },
+  supplier_matched: { label: 'Supplier matched', cls: 'st-indigo' },
+  supplier_confirmed: { label: 'Supplier confirmed', cls: 'st-teal' },
+  quote_sent: { label: 'Quote sent', cls: 'st-amber' },
+  buyer_accepted: { label: 'Buyer accepted', cls: 'st-violet' },
+  payment_confirmed: { label: 'Payment confirmed', cls: 'st-green' },
+};
+const MSG_STATUS = {
+  draft: { label: 'Draft', cls: 'st-slate' },
+  queued: { label: 'Queued', cls: 'st-amber' },
+  sent: { label: 'Sent', cls: 'st-green' },
+  failed: { label: 'Failed', cls: 'st-red' },
+  discarded: { label: 'Discarded', cls: 'st-gray' },
+};
+const BUYER_STATUS_CLS = { 'Announced': 'st-blue', 'Planning': 'st-slate', 'In Progress': 'st-amber', 'Contract Awarded': 'st-indigo', 'Ongoing': 'st-teal', 'On Hold': 'st-gray', 'Closed': 'st-gray' };
+const PAY_LABEL = { unpaid: 'Unpaid', pending_confirmation: 'Payment pending', confirmed: 'Payment confirmed' };
+const PAY_CLS = { unpaid: 'st-slate', pending_confirmation: 'st-amber', confirmed: 'st-green' };
+const SAMPLE_BOM = `10 x 144F single-mode outdoor fiber cable (OSP)
+6 x 48F single-mode outdoor fiber cable
+40 x SC/APC fast connector
+12 x 24-port fiber splice closure
+4 x 42U network rack with cable management
+2 x 48V DC power rectifier system with batteries
+5000 ft x 1.25" HDPE conduit
+1 x OTDR test kit`;
+
+// ---------- tiny helpers ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+function fmtDate(v, withTime) {
+  if (!v) return '';
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00' : v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return withTime ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+const dayLabel = (v) => (v ? fmtDate(v) : '—');
+const initials = (name) => String(name || '?').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url || ''; } };
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : (/^[\w.-]+\.[a-z]{2,}/i.test(String(u || '')) ? 'https://' + u : ''));
+
+const ICONS = {
+  suppliers: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1M9 14h1m4 0h1M9 18h1m4 0h1"/>',
+  buyers: '<path d="M6 8h12l1.5 12h-15L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  orders: '<path d="M9 4h6M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M8 11h8M8 15h5"/>',
+  outbox: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  pin: '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  external: '<path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  map: '<path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="M19 12H5m7-7-7 7 7 7"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4 20-7Z"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wand: '<path d="m15 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2ZM4 20l9-9M14 15l5 5M6 4v3M4.5 5.5h3M19 14v3M17.5 15.5h3"/>',
+  file: '<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4M9 12h6M9 16h6"/>',
+  logout: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
+};
+function icon(name, cls = '') {
+  return `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
+// ---------- API + toast + modal ----------
+async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: { 'X-Requested-With': 'fetch' } };
+  if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
+  const res = await fetch(path, init);
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  if (res.status === 401) { location.href = '/login'; throw new Error('Sign in required'); }
+  if (!res.ok) { const e = new Error((data && data.error) || `Request failed (${res.status})`); e.data = data; e.status = res.status; throw e; }
+  return data;
+}
+let toastTimer = null;
+function toast(message, type = 'ok') {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = message; el.className = 'toast show ' + type;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = 'toast'; }, 4200);
+}
+function openModal({ title, html, okLabel = 'Save', cancelLabel = 'Cancel', danger = false, onOk }) {
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" type="button" data-action="modal-close" aria-label="Close">${icon('x')}</button></div>
+      <form class="modal-body" id="modal-form" novalidate>${html}</form>
+      <div class="modal-foot">
+        <button class="btn ghost" type="button" data-action="modal-close">${esc(cancelLabel)}</button>
+        <button class="btn ${danger ? 'danger' : 'primary'}" type="button" data-action="modal-ok">${esc(okLabel)}</button>
+      </div>
+    </div>
+  </div>`;
+  modalOk = onOk;
+  document.body.classList.add('modal-open');
+  const form = $('#modal-form', root);
+  form.addEventListener('submit', (e) => { e.preventDefault(); runModalOk(); });
+  setTimeout(() => { const f = root.querySelector('input:not([type=hidden]),select,textarea'); if (f) f.focus(); }, 40);
+}
+function closeModal() {
+  const root = $('#modal-root'); if (!root) return;
+  root.innerHTML = ''; modalOk = null; document.body.classList.remove('modal-open');
+}
+async function runModalOk() {
+  if (!modalOk) return;
+  const form = $('#modal-form'); const values = {}; const files = {};
+  if (form) {
+    for (const el of form.elements) {
+      if (!el.name) continue;
+      if (el.type === 'file') files[el.name] = el.files && el.files[0];
+      else if (el.type === 'checkbox') values[el.name] = el.checked;
+      else values[el.name] = el.value;
+    }
+  }
+  try {
+    const keep = await modalOk(values, files);
+    if (keep !== false) closeModal();
+  } catch (e) { toast(e.message || 'Something went wrong', 'error'); }
+}
+function confirmDialog(title, text, okLabel = 'Confirm', danger = false) {
+  return new Promise((resolve) => {
+    let done = false;
+    openModal({ title, html: `<p class="confirm-text">${esc(text)}</p>`, okLabel, danger, onOk: () => { done = true; resolve(true); } });
+    const obs = new MutationObserver(() => { if (!$('#modal-root .modal') && !done) { done = true; obs.disconnect(); resolve(false); } });
+    obs.observe($('#modal-root'), { childList: true });
+  });
+}
+
+// ---------- data loading ----------
+async function loadCore() {
+  const [suppliers, buyers, meta, settingsResp] = await Promise.all([api('/api/suppliers'), api('/api/buyers'), api('/api/meta'), api('/api/settings')]);
+  S.suppliers = suppliers; S.buyers = buyers; S.meta = meta; S.settings = settingsResp.settings; S.gmail = settingsResp.gmail;
+}
+async function refreshMeta() { try { S.meta = await api('/api/meta'); } catch { /* ignore */ } }
+function parseRoute() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [p, q] = h.split('?');
+  const seg = p.split('/').filter(Boolean);
+  return { name: seg[0] || 'suppliers', id: seg[1] || null, query: new URLSearchParams(q || '') };
+}
+async function route() {
+  S.route = parseRoute();
+  S.loadError = '';
+  window.scrollTo(0, 0);
+  try {
+    if (S.route.name === 'orders') {
+      if (S.route.id && S.route.id !== 'new') {
+        try { S.order = await api('/api/orders/' + S.route.id); } catch (e) { S.order = null; S.loadError = e.message; }
+      } else { S.order = null; }
+      if (!S.route.id) S.orders = await api('/api/orders');
+    } else if (S.route.name === 'outbox') {
+      S.messages = await api('/api/messages');
+    }
+    await refreshMeta();
+  } catch (e) { S.loadError = e.message; }
+  render();
+}
+
+// ---------- navigation ----------
+const TABS = [
+  { name: 'suppliers', label: 'Suppliers' },
+  { name: 'buyers', label: 'Buyers' },
+  { name: 'orders', label: 'Orders' },
+  { name: 'outbox', label: 'Outbox', badge: 'drafts' },
+  { name: 'settings', label: 'Settings' },
+];
+function activeTab() {
+  const n = S.route.name;
+  if (['suppliers'].includes(n)) return 'suppliers';
+  if (['buyers'].includes(n)) return 'buyers';
+  if (['orders'].includes(n)) return 'orders';
+  if (['outbox'].includes(n)) return 'outbox';
+  return 'settings';
+}
+function paintNav() {
+  const active = activeTab();
+  const badge = (t) => (t.badge === 'drafts' && S.meta && S.meta.counts.drafts > 0 ? `<span class="tab-badge">${S.meta.counts.drafts}</span>` : '');
+  $('#tabs').innerHTML = TABS.map((t) => `<a class="tab ${active === t.name ? 'active' : ''}" href="#/${t.name}">${icon(t.name)}<span>${t.label}</span>${badge(t)}</a>`).join('');
+  $('#bottomNav').innerHTML = TABS.map((t) => `<a class="bnav ${active === t.name ? 'active' : ''}" href="#/${t.name}">${icon(t.name)}<span>${t.label}</span>${badge(t)}</a>`).join('');
+}
+
+// ---------- shared render bits ----------
+const statusChip = (status) => { const m = ORDER_STATUS[status] || { label: status, cls: 'st-slate' }; return `<span class="status ${m.cls}">${esc(m.label)}</span>`; };
+const msgChip = (status) => { const m = MSG_STATUS[status] || { label: status, cls: 'st-slate' }; return `<span class="status ${m.cls}">${esc(m.label)}</span>`; };
+const payChip = (p) => `<span class="status ${PAY_CLS[p] || 'st-slate'}">${esc(PAY_LABEL[p] || p)}</span>`;
+const catChip = (c) => `<span class="chip cat">${esc(c)}</span>`;
+const tagList = (tags) => `<div class="tags">${(tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+const backLink = (href, label) => `<a class="back" href="${href}">${icon('back')} ${esc(label)}</a>`;
+const extLink = (url, label) => { const u = safeUrl(url); return u ? `<a class="link ext" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${icon('external')}</a>` : ''; };
+const emptyState = (title, text, action = '') => `<div class="card empty"><div class="empty-icon">${icon('file')}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
+
+function matches(hay, q) {
+  const terms = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const h = String(hay || '').toLowerCase();
+  // Each term must start a word, so short terms like "ui" do not match "equipment".
+  return terms.every((t) => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(h));
+}
+
+// ---------- render root ----------
+function render() {
+  paintNav();
+  const app = $('#app');
+  if (S.loadError) { app.innerHTML = emptyState('Could not load this page', S.loadError, `<a class="btn primary" href="#/suppliers">Go to Suppliers</a>`); return; }
+  const n = S.route.name;
+  try {
+    if (n === 'suppliers' && S.route.id) app.innerHTML = viewSupplierDetail(S.route.id);
+    else if (n === 'suppliers') { app.innerHTML = viewSuppliers(); paintSuppliers(); }
+    else if (n === 'buyers' && S.route.id) app.innerHTML = viewBuyerDetail(S.route.id);
+    else if (n === 'buyers') { app.innerHTML = viewBuyers(); paintBuyers(); }
+    else if (n === 'orders' && S.route.id === 'new') app.innerHTML = viewOrderNew();
+    else if (n === 'orders' && S.route.id) app.innerHTML = viewOrderDetail();
+    else if (n === 'orders') app.innerHTML = viewOrders();
+    else if (n === 'outbox') app.innerHTML = viewOutbox();
+    else if (n === 'settings') app.innerHTML = viewSettings();
+    else app.innerHTML = viewSuppliers();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = emptyState('Could not draw this page', e.message || 'Unknown error');
+  }
+}
+
+// =====================================================================
+// SUPPLIERS
+// =====================================================================
+function filteredSuppliers() {
+  const f = S.f.sup;
+  const q = f.q.trim();
+  return S.suppliers.filter((s) => {
+    if (f.category && s.category !== f.category && !(s.categories || []).includes(f.category)) return false;
+    if (f.state && s.state !== f.state) return false;
+    return matches([s.company, s.city, s.state, s.category, (s.categories || []).join(' '), (s.tags || []).join(' '), s.notes, s.phone, s.email].join(' '), q);
+  });
+}
+function viewSuppliers() {
+  const f = S.f.sup;
+  const cats = S.meta ? S.meta.categories : [];
+  const states = [...new Set(S.suppliers.map((s) => s.state).filter(Boolean))].sort();
+  return `
+  <section class="page-head">
+    <div>
+      <h1>Suppliers</h1>
+      <p class="sub">US telecom hardware and materials suppliers. Search, filter by category or state, and switch between list and map.</p>
+    </div>
+    <div class="head-actions"><button class="btn primary" data-action="supplier-new">${icon('plus')} Add supplier</button></div>
+  </section>
+  <div class="card filter-card">
+    <div class="search-wrap">${icon('search')}<input id="sup-q" type="search" data-filter="sup.q" value="${esc(f.q)}" placeholder="Search company, city, capability, tag…" autocomplete="off" aria-label="Search suppliers"></div>
+    <select class="select" data-filter="sup.category" aria-label="Filter by category">
+      <option value="">All categories</option>
+      ${cats.map((c) => `<option value="${esc(c)}" ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+    </select>
+    <select class="select" data-filter="sup.state" aria-label="Filter by state">
+      <option value="">All states</option>
+      ${states.map((st) => `<option value="${esc(st)}" ${f.state === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+    </select>
+    <div class="seg" role="group" aria-label="View">
+      <button class="seg-btn ${f.view === 'list' ? 'active' : ''}" data-action="sup-view" data-view="list">${icon('list')} List</button>
+      <button class="seg-btn ${f.view === 'map' ? 'active' : ''}" data-action="sup-view" data-view="map">${icon('map')} Map</button>
+    </div>
+  </div>
+  <div id="sup-results"></div>`;
+}
+function paintSuppliers() {
+  const el = $('#sup-results'); if (!el) return;
+  const list = filteredSuppliers();
+  if (!list.length) { el.innerHTML = emptyState('No suppliers match', 'Try a different search word, category or state.', `<button class="btn ghost" data-action="sup-clear">Clear filters</button>`); return; }
+  if (S.f.sup.view === 'map') {
+    el.innerHTML = `
+      <div class="card map-card">
+        <div class="map-head"><div><strong>${list.length}</strong> supplier${list.length === 1 ? '' : 's'} shown on the map</div><span class="muted small">Marker positions are approximate, from public addresses.</span></div>
+        <div class="map-wrap"><svg id="us-map" viewBox="0 0 1000 580" role="img" aria-label="Map of suppliers across the United States"></svg></div>
+      </div>
+      <div class="quick-list">${list.map(supplierCardMini).join('')}</div>`;
+    drawMap(list);
+    return;
+  }
+  el.innerHTML = `
+    <div class="card table-card">
+      <div class="table-meta"><strong>${list.length}</strong> of ${S.suppliers.length} suppliers</div>
+      <div class="table-wrap">
+        <table class="data responsive">
+          <thead><tr><th>Company</th><th>Category</th><th>Location</th><th>Contact</th><th>Capabilities</th><th>Website</th></tr></thead>
+          <tbody>
+            ${list.map((s) => `
+              <tr class="row-click" data-action="open-supplier" data-id="${s.id}">
+                <td class="cell-main" data-label="Company">
+                  <a class="cell-title" href="#/suppliers/${s.id}">${esc(s.company)}</a>
+                  <div class="cell-sub">${esc(s.notes || '')}</div>
+                </td>
+                <td data-label="Category">${catChip(s.category)}</td>
+                <td data-label="Location">${esc([s.city, s.state].filter(Boolean).join(', ') || '—')}</td>
+                <td data-label="Contact" class="contact-cell">
+                  ${s.phone ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}" class="plain">${esc(s.phone)}</a>` : ''}
+                  ${s.email ? `<a href="mailto:${esc(s.email)}" class="plain">${esc(s.email)}</a>` : ''}
+                  ${!s.phone && !s.email ? '<span class="muted">See website</span>' : ''}
+                </td>
+                <td data-label="Capabilities" class="cell-hide-m">${tagList((s.tags || []).slice(0, 3))}</td>
+                <td data-label="Website" class="cell-hide-m">${safeUrl(s.website) ? `<a class="link ext" href="${esc(safeUrl(s.website))}" target="_blank" rel="noopener noreferrer">${esc(hostOf(s.website))} ${icon('external')}</a>` : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function supplierCardMini(s) {
+  return `<a class="mini-card" href="#/suppliers/${s.id}">
+    <span class="mini-dot"></span>
+    <span class="mini-main"><strong>${esc(s.company)}</strong><small>${esc([s.city, s.state].filter(Boolean).join(', ') || 'Location not listed')} · ${esc(s.category)}</small></span>
+    ${icon('external', 'mini-arrow')}
+  </a>`;
+}
+async function drawMap(list) {
+  const svg = $('#us-map'); if (!svg) return;
+  try {
+    if (!usGeoCache) usGeoCache = await (await fetch('/us-states.json')).json();
+    const W = 1000, H = 580;
+    const proj = (lon, lat) => [((lon + 125) / 59) * W, ((50 - lat) / 25.5) * H];
+    if (!mapSvgCache) {
+      const parts = [];
+      for (const feat of usGeoCache.features) {
+        const name = feat.properties && feat.properties.name;
+        if (['Alaska', 'Hawaii', 'Puerto Rico'].includes(name)) continue;
+        const geom = feat.geometry; const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+        let d = '';
+        for (const poly of polys) for (const ring of poly) {
+          ring.forEach(([lon, lat], i) => { const [x, y] = proj(lon, lat); d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1); });
+          d += 'Z';
+        }
+        parts.push(`<path class="state" d="${d}"><title>${esc(name)}</title></path>`);
+      }
+      mapSvgCache = parts.join('');
+    }
+    const pts = list.filter((s) => typeof s.lat === 'number' && typeof s.lon === 'number' && s.lon > -125 && s.lon < -66 && s.lat > 24 && s.lat < 50);
+    // deterministic small jitter for suppliers in the same city so markers do not hide each other
+    const seen = {};
+    const markers = pts.map((s) => {
+      const key = s.lat.toFixed(2) + ',' + s.lon.toFixed(2);
+      const k = seen[key] = (seen[key] || 0) + 1;
