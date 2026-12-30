@@ -1,0 +1,370 @@
+      </div>
+    </div>`;
+  }).join('');
+  return `
+  <section class="card card-pad">
+    <div class="card-head"><h2><span class="step-no">1</span> BOM</h2>${items.length ? `<span class="muted small">${items.length} item(s)</span>` : ''}</div>
+    ${items.length ? `
+      <div class="bom-items">${rows}</div>
+      <p class="hint">Enter the supplier's unit cost. Leave quote price empty to use your ${markup}% markup automatically, or type your own quote price. ${editable ? '' : 'Locked after the quote is sent.'}</p>
+      ${editable ? `<div class="row-actions"><button class="btn soft" data-action="items-save">${icon('check')} Save prices</button></div>` : ''}
+      <details class="bom-edit" ${editable ? '' : 'hidden'}><summary>Edit BOM text</summary>
+        <textarea class="textarea mono" id="bom-text" rows="7">${esc(o.bom_text || '')}</textarea>
+        <div class="row-actions"><button class="btn soft" data-action="bom-save">Replace BOM from text</button></div>
+      </details>` : `
+      <div class="field">
+        <div class="label-row"><label>Paste or type the BOM</label><button class="btn link-btn" type="button" data-action="bom-sample">Insert sample BOM</button></div>
+        <textarea class="textarea mono" id="bom-text" rows="8" placeholder="10 x 144F single-mode outdoor fiber cable&#10;40 x SC/APC fast connector&#10;12 | 24-port fiber splice closure">${esc(o.bom_text || '')}</textarea>
+        <div class="hint">One item per line: <code>10 x item</code>, <code>10, item</code>, <code>qty | item | category</code>. You can also attach a .txt or .csv file.</div>
+        <label class="file-label">${icon('file')} Attach BOM file<input type="file" accept=".txt,.csv,text/plain,text/csv" data-file-target="bom-text"></label>
+      </div>
+      <div class="row-actions"><button class="btn primary" data-action="bom-save">${icon('check')} Save BOM</button></div>`}
+  </section>`;
+}
+
+function matchCard(full) {
+  const o = full.order;
+  const matches = o.matches || [];
+  const canMatch = o.bom_items.length > 0 && !['quote_sent', 'buyer_accepted', 'payment_confirmed'].includes(o.status);
+  const limit = Number((S.settings && S.settings.match_count) || 3);
+  return `
+  <section class="card card-pad">
+    <div class="card-head"><h2><span class="step-no">2</span> Supplier matching</h2>
+      ${canMatch ? `<button class="btn ${matches.length ? 'soft' : 'primary'}" data-action="order-match">${icon('wand')} ${matches.length ? 'Re-match & draft' : 'Match suppliers & draft outreach'}</button>` : ''}
+    </div>
+    ${!matches.length ? `<p class="muted">${o.bom_items.length ? 'No matches yet. Run matching to score suppliers against the BOM and draft outreach to the top ones.' : 'Save a BOM first.'}</p>` : `
+      <p class="hint">Top ${Math.min(limit, matches.length)} supplier(s) get an outreach draft. Scores come from category fit, capability tags, keyword overlap and same-state location.</p>
+      <div class="match-list">
+        ${matches.map((m, i) => {
+          const confirmed = o.selected_supplier_id === m.supplier_id;
+          const s = S.suppliers.find((x) => x.id === m.supplier_id) || {};
+          const canConfirm = !['quote_sent', 'buyer_accepted', 'payment_confirmed'].includes(o.status);
+          return `<div class="match-item ${confirmed ? 'confirmed' : ''}">
+            <div class="match-rank">${confirmed ? icon('check') : i + 1}</div>
+            <div class="match-main">
+              <div class="match-title"><a class="link" href="#/suppliers/${m.supplier_id}">${esc(m.company)}</a>
+                <span class="score ${i < limit ? 'high' : ''}">${m.score}</span>${i < limit ? '<span class="pill-mini">outreach</span>' : ''}${confirmed ? '<span class="pill-mini ok">confirmed supplier</span>' : ''}</div>
+              <div class="match-loc">${esc([m.city, m.state].filter(Boolean).join(', '))} · ${esc(m.category)} · ${m.email ? `<a class="link" href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : '<span class="warn-text">no email on file</span>'}${m.phone ? ' · ' + esc(m.phone) : ''}</div>
+              <div class="reasons">${(m.reasons || []).map((r) => `<span class="reason">${esc(r)}</span>`).join('')}</div>
+            </div>
+            ${canConfirm && !confirmed ? `<button class="btn sm soft" data-action="confirm-supplier" data-supplier-id="${m.supplier_id}">Confirm supplier</button>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`}
+  </section>`;
+}
+
+function quoteCard(full, settings) {
+  const o = full.order;
+  if (!o.quote_number) {
+    if (o.status !== 'supplier_confirmed') return '';
+    return `<section class="card card-pad">
+      <div class="card-head"><h2><span class="step-no">3</span> Quote</h2></div>
+      <p class="muted">Supplier confirmed: <strong>${esc(full.supplier ? full.supplier.company : '—')}</strong>. Build the quote to price every line, then draft the buyer email.</p>
+      <div class="row-actions"><button class="btn primary" data-action="order-quote">${icon('file')} Build quote & draft buyer email</button></div>
+    </section>`;
+  }
+  const showQuote = o.quote_items.length ? o.quote_items : [];
+  const buyerMsg = full.messages.find((m) => m.kind === 'buyer_quote' && m.status !== 'discarded');
+  const canRebuild = o.status === 'supplier_confirmed';
+  return `
+  <section class="card card-pad">
+    <div class="card-head"><h2><span class="step-no">3</span> Quote ${esc(o.quote_number)}</h2>${o.quote_drafted_at ? `<span class="muted small">Drafted ${fmtDate(o.quote_drafted_at, true)}</span>` : ''}</div>
+    <div class="table-wrap">
+      <table class="data quote-table responsive">
+        <thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead>
+        <tbody>
+          ${showQuote.map((it) => `<tr>
+            <td class="cell-main" data-label="Item">${esc(it.description)}${it.price_basis === 'tbd' ? ' <span class="status st-red">unpriced</span>' : ''}${it.price_basis === 'markup' ? ` <span class="muted small">cost ${money(it.unit_cost)} + ${esc(settings.markup_percent)}%</span>` : ''}</td>
+            <td data-label="Qty">${it.qty}${it.unit && it.unit !== 'ea' ? ' ' + esc(it.unit) : ''}</td>
+            <td data-label="Unit price">${money(it.unit_price)}</td>
+            <td data-label="Line total" class="num-cell">${money(it.line_total)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <div class="total-row"><span>Subtotal</span><span>${money(o.quote_subtotal)}</span></div>
+      <div class="total-row"><span>Shipping &amp; handling</span><span>${money(o.quote_shipping)}</span></div>
+      <div class="total-row"><span>Tax</span><span>${money(o.quote_tax)}</span></div>
+      <div class="total-row grand"><span>Quote total</span><span>${money(o.quote_total)}</span></div>
+    </div>
+    <p class="hint">Valid until ${dayLabel(o.quote_valid_until)} · Terms: ${esc(o.quote_terms || '—')}${o.quote_items.some((it) => it.price_basis === 'tbd') ? ' · <span class="warn-text">Some items have no price yet. Add unit costs or quote prices, then rebuild.</span>' : ''}</p>
+    <div class="row-actions">
+      ${buyerMsg ? `<a class="btn soft" href="#/outbox?open=${buyerMsg.id}">${icon('mail')} Buyer email: ${esc(MSG_STATUS[buyerMsg.status].label)} — open in Outbox</a>` : ''}
+      ${canRebuild ? `<button class="btn ghost" data-action="order-quote">${icon('edit')} Rebuild quote from current prices</button>` : ''}
+      ${canRebuild ? `<button class="btn ghost" data-action="order-mark-quote-sent">Mark quote as sent manually</button>` : ''}
+    </div>
+  </section>`;
+}
+
+function orderActionBox(full) {
+  const o = full.order;
+  if (o.status === 'quote_sent') {
+    return `<div class="row-actions"><button class="btn primary" data-action="buyer-accepted">${icon('check')} Buyer accepted — log it</button></div>`;
+  }
+  if (o.status === 'buyer_accepted') {
+    const pending = o.payment_status === 'pending_confirmation';
+    return `
+      <div class="pay-box">
+        <h4>${pending ? 'Payment pending confirmation' : 'Record payment'}</h4>
+        <div class="form-grid three">
+          <div class="field"><label>Method</label><select class="select" id="pay-method">${['ACH', 'Wire', 'Check', 'Card', 'Other'].map((m) => `<option ${o.payment_method === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+          <div class="field"><label>Reference</label><input class="input" id="pay-ref" value="${esc(o.payment_reference || '')}" placeholder="ACH trace / check #"></div>
+          <div class="field"><label>Amount $</label><input class="input" id="pay-amount" type="number" min="0" step="0.01" value="${o.payment_amount != null ? o.payment_amount : o.quote_total}"></div>
+        </div>
+        <div class="row-actions">
+          ${pending ? '' : `<button class="btn soft" data-action="payment-pending">Mark payment pending</button>`}
+          <button class="btn primary" data-action="payment-confirm">${icon('check')} Confirm payment received</button>
+        </div>
+      </div>`;
+  }
+  if (o.status === 'payment_confirmed') {
+    return `<div class="okbox"><strong>${icon('check')} Payment confirmed ${fmtDate(o.payment_confirmed_at, true)}</strong>
+      <div>${o.payment_amount != null ? money(o.payment_amount) : money(o.quote_total)}${o.payment_method ? ' via ' + esc(o.payment_method) : ''}${o.payment_reference ? ' · Ref: ' + esc(o.payment_reference) : ''}</div></div>`;
+  }
+  return '';
+}
+
+function messagesCard(full) {
+  const msgs = full.messages || [];
+  return `<section class="card card-pad">
+    <div class="card-head"><h2>Messages for this order</h2><a class="link" href="#/outbox">Open Outbox ${icon('external')}</a></div>
+    ${msgs.length ? `<div class="plain-list">${msgs.map((m) => `<a class="plain-row" href="#/outbox?open=${m.id}">
+        <span><strong>${m.kind === 'buyer_quote' ? 'Quote email' : 'Supplier outreach'} → ${esc(m.to_name || m.to_email || 'no recipient')}</strong><small>${esc(m.subject)} · ${fmtDate(m.created_at, true)}</small></span>
+        ${msgChip(m.status)}
+      </a>`).join('')}</div>` : `<p class="muted">No messages yet. They appear here after you match suppliers or build a quote.</p>`}
+  </section>`;
+}
+function activityCard(full) {
+  const acts = full.activities || [];
+  return `<section class="card card-pad">
+    <div class="card-head"><h2>${icon('clock')} Activity log</h2><span class="muted small">${acts.length} event(s)</span></div>
+    ${acts.length ? `<div class="timeline">${acts.map((a) => `<div class="tl-item tl-${esc(a.type)}"><span class="tl-dot"></span><div><div class="tl-msg">${esc(a.message)}</div><div class="tl-time">${fmtDate(a.created_at, true)}</div></div></div>`).join('')}</div>` : '<p class="muted">No activity yet.</p>'}
+  </section>`;
+}
+
+// =====================================================================
+// OUTBOX
+// =====================================================================
+function viewOutbox() {
+  const all = S.messages || [];
+  const f = S.f.outbox.status;
+  const counts = { all: all.length, draft: 0, queued: 0, sent: 0, failed: 0, discarded: 0 };
+  for (const m of all) counts[m.status] = (counts[m.status] || 0) + 1;
+  const list = f === 'all' ? all : all.filter((m) => m.status === f);
+  const queuedCount = counts.queued || 0;
+  const gmailOk = S.gmail && S.gmail.connected;
+  const openId = S.route.query.get('open');
+  return `
+  <section class="page-head">
+    <div>
+      <h1>Outbox</h1>
+      <p class="sub">Every email is drafted here first. Review and edit it, queue it, then approve the send. Nothing goes out until you approve it${(S.settings && S.settings.outreach_mode === 'automatic') ? ' (automatic mode is ON in Settings)' : ''}.</p>
+    </div>
+    <div class="head-actions">
+      ${queuedCount ? `<button class="btn primary" data-action="send-all-queued">${icon('send')} Approve &amp; send ${queuedCount} queued</button>` : ''}
+    </div>
+  </section>
+  ${!gmailOk ? `<div class="warnbox">${icon('mail')} <div><strong>Gmail is not connected.</strong> You can still prepare and queue messages, or use “Mark as sent manually” after you send from your own email. <a class="link" href="#/settings">Connect Gmail in Settings</a> to send from the app.</div></div>` : `<div class="okbox small-ok">${icon('mail')} Sending as <strong>${esc(S.gmail.email || 'connected Gmail account')}</strong>. Only messages you approve are sent.</div>`}
+  <div class="pill-tabs" role="tablist">
+    ${['all', 'draft', 'queued', 'sent', 'failed', 'discarded'].map((k) => `<button class="pill-tab ${f === k ? 'active' : ''}" data-action="outbox-filter" data-status="${k}">${k === 'all' ? 'All' : MSG_STATUS[k].label} <span>${counts[k] || 0}</span></button>`).join('')}
+  </div>
+  ${list.length ? `<div class="stack">${list.map((m) => msgCard(m, openId)).join('')}</div>` : emptyState('Nothing here', f === 'all' ? 'Drafts appear here when you match suppliers or build a quote on an order.' : `No ${f} messages.`, f === 'all' ? `<a class="btn primary" href="#/orders">Go to Orders</a>` : '')}`;
+}
+function msgCard(m, openId) {
+  const editable = !['sent', 'discarded'].includes(m.status);
+  const dis = editable ? '' : 'disabled';
+  const expanded = openId && String(openId) === String(m.id);
+  const kind = m.kind === 'buyer_quote' ? 'Quote email to buyer' : 'Supplier outreach';
+  let buttons = '';
+  if (m.status === 'draft') {
+    buttons = `<button class="btn soft" data-action="msg-save" data-id="${m.id}">Save draft</button>
+      <button class="btn primary" data-action="msg-queue" data-id="${m.id}">${icon('send')} Queue for sending</button>
+      <button class="btn ghost" data-action="msg-send" data-id="${m.id}">${icon('send')} Approve &amp; send now${S.gmail && S.gmail.connected ? '' : ' (needs Gmail)'}</button>
+      <button class="btn ghost" data-action="msg-manual" data-id="${m.id}">Mark as sent manually</button>
+      <button class="btn ghost danger-text" data-action="msg-discard" data-id="${m.id}">Discard</button>`;
+  } else if (m.status === 'queued') {
+    buttons = `<button class="btn soft" data-action="msg-save" data-id="${m.id}">Save changes</button>
+      <button class="btn primary" data-action="msg-send" data-id="${m.id}">${icon('send')} Approve &amp; send with Gmail</button>
+      <button class="btn ghost" data-action="msg-manual" data-id="${m.id}">Mark as sent manually</button>
+      <button class="btn ghost danger-text" data-action="msg-discard" data-id="${m.id}">Discard</button>`;
+  } else if (m.status === 'failed') {
+    buttons = `<button class="btn soft" data-action="msg-save" data-id="${m.id}">Save changes</button>
+      <button class="btn primary" data-action="msg-send" data-id="${m.id}">${icon('send')} Retry send with Gmail</button>
+      <button class="btn ghost" data-action="msg-manual" data-id="${m.id}">Mark as sent manually</button>
+      <button class="btn ghost danger-text" data-action="msg-discard" data-id="${m.id}">Discard</button>`;
+  } else if (m.status === 'discarded') {
+    buttons = `<button class="btn soft" data-action="msg-restore" data-id="${m.id}">Restore to draft</button>`;
+  } else {
+    buttons = `<a class="btn soft" href="#/orders/${m.order_id}">View order</a>`;
+  }
+  return `<article class="card card-pad msg-card ${expanded ? 'expanded' : ''}" data-msg-id="${m.id}" id="msg-${m.id}">
+    <div class="msg-head">
+      <div class="msg-title"><span class="msg-kind">${esc(kind)}</span><strong>${esc(m.to_name || m.to_email || 'No recipient')}</strong><span class="muted">· ${esc(m.order_number || '')} ${esc(m.order_title || '')}</span></div>
+      <div class="msg-head-right">${msgChip(m.status)}</div>
+    </div>
+    <div class="msg-meta">Created ${fmtDate(m.created_at, true)}${m.sent_at ? ` · Sent ${fmtDate(m.sent_at, true)}${m.sent_via === 'gmail' ? ' via Gmail' : m.sent_via === 'manual' ? ' (marked manually)' : ''}` : ''} · <a class="link" href="#/orders/${m.order_id}">Open order</a></div>
+    ${m.error ? `<div class="warnbox small-warn">${icon('x')} Last error: ${esc(m.error)}</div>` : ''}
+    ${editable && !m.to_email ? `<div class="warnbox small-warn">${icon('mail')} No recipient email on file. Add one below before sending.</div>` : ''}
+    <div class="form-grid two">
+      <div class="field"><label>To</label><input class="input" type="email" data-msg-field="to_email" value="${esc(m.to_email || '')}" placeholder="name@company.com" ${dis}></div>
+      <div class="field"><label>Subject</label><input class="input" data-msg-field="subject" value="${esc(m.subject || '')}" ${dis}></div>
+    </div>
+    <div class="field"><label>Message</label><textarea class="textarea msg-body" rows="12" data-msg-field="body" ${dis}>${esc(m.body || '')}</textarea></div>
+    <div class="msg-actions">${buttons}</div>
+  </article>`;
+}
+function readMsgCard(id) {
+  const card = $(`.msg-card[data-msg-id="${id}"]`);
+  if (!card) return null;
+  return {
+    to_email: ($('[data-msg-field="to_email"]', card) || {}).value || '',
+    subject: ($('[data-msg-field="subject"]', card) || {}).value || '',
+    body: ($('[data-msg-field="body"]', card) || {}).value || '',
+  };
+}
+
+// =====================================================================
+// SETTINGS
+// =====================================================================
+function viewSettings() {
+  const st = S.settings || {}; const g = S.gmail || {};
+  const auto = st.outreach_mode === 'automatic';
+  return `
+  <section class="page-head">
+    <div><h1>Settings</h1><p class="sub">Business details, quote defaults, sending behavior and the Gmail connection. Keys and passwords live in environment variables (see README).</p></div>
+  </section>
+  <div class="settings-grid">
+    <div class="stack">
+      <section class="card card-pad">
+        <div class="card-head"><h2>Business details</h2></div>
+        <div class="form-grid two">
+          <div class="field"><label>Company name</label><input class="input" data-setting="company_name" value="${esc(st.company_name || '')}"></div>
+          <div class="field"><label>Owner name</label><input class="input" data-setting="owner_name" value="${esc(st.owner_name || '')}"></div>
+          <div class="field"><label>Reply-to email (shown in emails)</label><input class="input" type="email" data-setting="reply_to" value="${esc(st.reply_to || '')}" placeholder="you@yourcompany.com"></div>
+          <div class="field"><label>Phone</label><input class="input" data-setting="company_phone" value="${esc(st.company_phone || '')}"></div>
+          <div class="field"><label>Website</label><input class="input" data-setting="company_website" value="${esc(st.company_website || '')}" placeholder="https://"></div>
+          <div class="field"><label>Address</label><input class="input" data-setting="company_address" value="${esc(st.company_address || '')}"></div>
+        </div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><h2>Quote defaults</h2></div>
+        <div class="form-grid three">
+          <div class="field"><label>Quote prefix</label><input class="input" data-setting="quote_prefix" value="${esc(st.quote_prefix || 'Q-')}"></div>
+          <div class="field"><label>Quote valid (days)</label><input class="input" type="number" min="1" max="365" data-setting="quote_valid_days" value="${esc(st.quote_valid_days || '14')}"></div>
+          <div class="field"><label>Match count (drafts per order)</label><input class="input" type="number" min="1" max="8" data-setting="match_count" value="${esc(st.match_count || '3')}"></div>
+          <div class="field"><label>Default markup %</label><input class="input" type="number" min="0" step="0.5" data-setting="markup_percent" value="${esc(st.markup_percent || '0')}"></div>
+          <div class="field"><label>Tax % on quote</label><input class="input" type="number" min="0" step="0.01" data-setting="tax_percent" value="${esc(st.tax_percent || '0')}"></div>
+          <div class="field"><label>Default shipping $</label><input class="input" type="number" min="0" step="0.01" data-setting="default_shipping" value="${esc(st.default_shipping || '0')}"></div>
+        </div>
+        <div class="field"><label>Payment terms</label><input class="input" data-setting="payment_terms" value="${esc(st.payment_terms || '')}"></div>
+        <div class="field"><label>Payment instructions (goes into the buyer quote email)</label><textarea class="textarea" rows="3" data-setting="payment_instructions">${esc(st.payment_instructions || '')}</textarea></div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><h2>Draft &amp; send behavior</h2></div>
+        <label class="mode-card ${!auto ? 'selected' : ''}">
+          <input type="radio" name="outreach_mode" value="review" ${!auto ? 'checked' : ''}>
+          <span><strong>Review first (recommended, default)</strong><small>Every email is created as a draft. You edit, queue and approve each send yourself. Nothing leaves without your approval.</small></span>
+        </label>
+        <label class="mode-card ${auto ? 'selected' : ''}">
+          <input type="radio" name="outreach_mode" value="automatic" ${auto ? 'checked' : ''}>
+          <span><strong>Automatic</strong><small>New outreach and quote emails are queued and sent immediately through the connected Gmail account, with no approval step. Use only when you trust the pipeline.</small></span>
+        </label>
+        ${auto ? `<div class="warnbox small-warn">${icon('warn')} Automatic mode is ON. New drafts will be sent without review as soon as Gmail is connected.</div>` : ''}
+      </section>
+
+      <div class="row-actions"><button class="btn primary big" data-action="settings-save">${icon('check')} Save settings</button></div>
+    </div>
+
+    <div class="stack">
+      <section class="card card-pad">
+        <div class="card-head"><h2>${icon('mail')} Gmail</h2>${g.connected ? '<span class="status st-green">Connected</span>' : '<span class="status st-slate">Not connected</span>'}</div>
+        ${g.connected ? `
+          <p class="prose">Sending as <strong>${esc(g.email || 'connected account')}</strong>${g.connected_at ? ` since ${fmtDate(g.connected_at, true)}` : ''}. The app can only send email; it cannot read your inbox.</p>
+          <div class="row-actions"><button class="btn ghost danger-text" data-action="gmail-disconnect">Disconnect Gmail</button></div>` : g.configured ? `
+          <p class="prose">Google sign-in is configured on the server. Connect the Gmail account that should send the emails. Google will ask for permission to send email only (scope <code>gmail.send</code>).</p>
+          <a class="btn primary" href="/auth/google">${icon('mail')} Connect Gmail</a>` : `
+          <div class="warnbox small-warn">${icon('warn')} <div><strong>Google sign-in keys are not set on the server yet.</strong> The owner must add them, then this button becomes a “Connect Gmail” button.</div></div>
+          <ol class="steps-list">
+            <li>Open Google Cloud Console, create (or pick) a project, and enable the <strong>Gmail API</strong>.</li>
+            <li>Configure the OAuth consent screen (External, Testing is fine). Add the Gmail address as a test user.</li>
+            <li>Create an OAuth client ID of type <strong>Web application</strong>.</li>
+            <li>Add this Authorized redirect URI exactly:<br><code class="code-block">${esc(g.redirect_uri || '')}</code> <button class="btn link-btn" type="button" data-action="copy-redirect">Copy</button></li>
+            <li>Put <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in the server environment (or the Freebuff project secrets). Restart the app.</li>
+            <li>Come back here and click “Connect Gmail”.</li>
+          </ol>`}
+        ${g.last_error ? `<div class="warnbox small-warn">${icon('warn')} Last Google error: ${esc(g.last_error)}</div>` : ''}
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head"><h2>How sending works</h2></div>
+        <ol class="steps-list">
+          <li>The app drafts every supplier email and the buyer quote email. Drafts are saved in the database and shown in the Outbox.</li>
+          <li>In <strong>Review first</strong> mode, a draft stays put until you queue it and approve it.</li>
+          <li>“Approve &amp; send” sends through your connected Gmail. The order activity log records each send.</li>
+          <li>No Gmail yet? Send from your own email and use “Mark as sent manually”. The pipeline still moves forward.</li>
+          <li>Switch to <strong>Automatic</strong> later if you want the app to send new drafts without asking.</li>
+        </ol>
+      </section>
+
+      ${S.meta && S.meta.auth_enabled ? `<section class="card card-pad"><div class="card-head"><h2>Session</h2></div><p class="prose">This app is protected by the <code>APP_PASSWORD</code> gate.</p><button class="btn ghost" data-action="logout">${icon('logout')} Sign out</button></section>` : ''}
+    </div>
+  </div>`;
+}
+
+// =====================================================================
+// ACTIONS
+// =====================================================================
+async function refreshOrderAndRender(id, keepMsg) {
+  S.order = await api('/api/orders/' + id);
+  await refreshMeta();
+  render();
+  if (keepMsg) toast(keepMsg, 'ok');
+}
+async function refreshOutbox(keepMsg) {
+  S.messages = await api('/api/messages');
+  await refreshMeta();
+  render();
+  if (keepMsg) toast(keepMsg, 'ok');
+}
+
+async function handleAction(action, el) {
+  const id = el.dataset.id;
+  switch (action) {
+    // ---------- modal plumbing ----------
+    case 'modal-close': closeModal(); return;
+    case 'modal-ok': await runModalOk(); return;
+    case 'row-open': break;
+
+    // ---------- suppliers ----------
+    case 'open-supplier': { location.hash = '#/suppliers/' + el.dataset.id; return; }
+    case 'supplier-new': {
+      openModal({ title: 'Add supplier', html: supplierForm({}), okLabel: 'Add supplier', onOk: async (v) => {
+        if (!v.company.trim()) { toast('Company name is required', 'error'); return false; }
+        const s = await api('/api/suppliers', { method: 'POST', body: v });
+        await loadCore(); toast('Supplier added'); route();
+      } });
+      return;
+    }
+    case 'supplier-edit': {
+      const s = S.suppliers.find((x) => x.id === Number(id)); if (!s) return;
+      openModal({ title: 'Edit supplier', html: supplierForm(s), okLabel: 'Save changes', onOk: async (v) => {
+        if (!v.company.trim()) { toast('Company name is required', 'error'); return false; }
+        await api('/api/suppliers/' + id, { method: 'PUT', body: v });
+        await loadCore(); toast('Supplier saved'); route();
+      } });
+      return;
+    }
+    case 'supplier-delete': {
+      const s = S.suppliers.find((x) => x.id === Number(id)); if (!s) return;
+      const ok = await confirmDialog('Delete supplier?', `Delete ${s.company}? This cannot be undone.`, 'Delete supplier', true);
+      if (!ok) return;
+      await api('/api/suppliers/' + id, { method: 'DELETE' });
+      await loadCore(); toast('Supplier deleted');
+      S.f.sup = { q: '', category: '', state: '', view: S.f.sup.view };
+      if (location.hash === '#/suppliers') route(); else location.hash = '#/suppliers';
+      return;
+    }
