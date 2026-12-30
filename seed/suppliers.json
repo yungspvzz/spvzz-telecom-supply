@@ -1,0 +1,1271 @@
+[
+  {
+    "id": 1,
+    "company": "KT Communication Supplies",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Fiber",
+      "Broadband Supplies",
+      "Enclosures",
+      "Tools"
+    ],
+    "city": "Aledo",
+    "state": "TX",
+    "address": "600 Bear Cat Rd, Suite A, Aledo, TX 76008",
+    "phone": "817-291-2854",
+    "email": "info@ktsupply.us",
+    "website": "https://ktsupply.us/",
+    "notes": "Contractor and ISP supply house for fiber builds, microduct and vaults.",
+    "tags": [
+      "fiber cable",
+      "microduct and vaults",
+      "contractor and ISP supply"
+    ],
+    "source_url": "https://ktsupply.us/",
+    "lat": 32.6979939,
+    "lon": -97.6039938
+  },
+  {
+    "id": 2,
+    "company": "Power and Communications Sales (PCS Sales)",
+    "category": "Test Equipment",
+    "categories": [
+      "Test Equipment",
+      "Power",
+      "Fiber",
+      "Tools"
+    ],
+    "city": "",
+    "state": "GA",
+    "address": "",
+    "phone": "770-329-4411",
+    "email": "marc@pcssales.com",
+    "website": "https://pcssales.com/",
+    "notes": "Sells test, power and fiber products for copper, fiber and wireless networks.",
+    "tags": [
+      "copper and fiber networks",
+      "wireless",
+      "testing and maintenance"
+    ],
+    "source_url": "https://pcssales.com/",
+    "lat": 32.3293809,
+    "lon": -83.1137366
+  },
+  {
+    "id": 3,
+    "company": "TSR ComSupply",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Fiber",
+      "Enclosures",
+      "Power",
+      "Tools"
+    ],
+    "city": "",
+    "state": "CO",
+    "address": "",
+    "phone": "303-399-6543",
+    "email": "brian@tsrcomsupply.com",
+    "website": "https://tsrcomsupply.com/",
+    "notes": "Supplies fiber cable, duct, vaults and remote-site backup power for telecom networks.",
+    "tags": [
+      "fiber cable",
+      "duct and vaults",
+      "remote-site backup power"
+    ],
+    "source_url": "https://tsrcomsupply.com/",
+    "lat": 38.7251776,
+    "lon": -105.607716
+  },
+  {
+    "id": 4,
+    "company": "WAV",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Antennas",
+      "Fiber"
+    ],
+    "city": "Kalama",
+    "state": "WA",
+    "address": "2550 N Hendrickson Dr, Suite C, Kalama, WA 98625",
+    "phone": "",
+    "email": "",
+    "website": "http://wavonline.com/",
+    "notes": "Distributor of wired and wireless equipment for fixed wireless broadband and fiber.",
+    "tags": [
+      "wired and wireless equipment",
+      "fixed wireless broadband",
+      "fiber"
+    ],
+    "source_url": "http://wavonline.com/",
+    "lat": 46.0085225,
+    "lon": -122.84247
+  },
+  {
+    "id": 5,
+    "company": "ACS Distribution",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Enclosures",
+      "Test Equipment"
+    ],
+    "city": "Houston",
+    "state": "TX",
+    "address": "15700 Export Plaza Dr, Suite T, Houston, TX 77032",
+    "phone": "",
+    "email": "",
+    "website": "https://acsfiber.com/",
+    "notes": "Bulk fiber cable, microduct and handhole supplier.",
+    "tags": [
+      "bulk fiber cable",
+      "microduct",
+      "handholes and enclosures"
+    ],
+    "source_url": "https://acsfiber.com/",
+    "lat": 29.7589382,
+    "lon": -95.3676974
+  },
+  {
+    "id": 6,
+    "company": "Digicomm International",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Passive Components",
+      "Test Equipment"
+    ],
+    "city": "Englewood",
+    "state": "CO",
+    "address": "1 Digicomm Drive, Englewood, CO 80112",
+    "phone": "303-799-3444",
+    "email": "sales@digicomm.com",
+    "website": "https://digicomm.com/",
+    "notes": "Broadband equipment distributor for FTTx, fixed wireless and HFC networks.",
+    "tags": [
+      "FTTx",
+      "fixed wireless",
+      "HFC equipment and passives"
+    ],
+    "source_url": "https://digicomm.com/",
+    "lat": 39.5721562,
+    "lon": -104.8150324
+  },
+  {
+    "id": 7,
+    "company": "UltraLink Technologies",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Connectors"
+    ],
+    "city": "Costa Mesa",
+    "state": "CA",
+    "address": "3520 Cadillac Ave, Unit E, Costa Mesa, CA 92626",
+    "phone": "949-377-1318",
+    "email": "info@ultralinktechnologies.com",
+    "website": "https://ultralinktechnologies.com/",
+    "notes": "Fiber and copper cabling, DAC/AOC cables and networking products.",
+    "tags": [
+      "fiber and copper cabling",
+      "DAC and AOC cables",
+      "networking products"
+    ],
+    "source_url": "https://ultralinktechnologies.com/",
+    "lat": 33.6633386,
+    "lon": -117.903317
+  },
+  {
+    "id": 8,
+    "company": "Fosco (Fiber Optics 4 Sale)",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors",
+      "Racks"
+    ],
+    "city": "Pleasanton",
+    "state": "CA",
+    "address": "269 Mavis Dr, Pleasanton, CA 94566",
+    "phone": "510-319-9878",
+    "email": "sales@foscoconnect.com",
+    "website": "https://fiberoptics4sale.com/",
+    "notes": "Fiber assemblies, rack-mount panels and volume pricing.",
+    "tags": [
+      "fiber assemblies",
+      "rack-mount panels",
+      "volume pricing"
+    ],
+    "source_url": "https://fiberoptics4sale.com/",
+    "lat": 37.6637731,
+    "lon": -121.8607659
+  },
+  {
+    "id": 9,
+    "company": "CHALLENGER",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Enclosures",
+      "Power",
+      "Test Equipment"
+    ],
+    "city": "Inglewood",
+    "state": "CA",
+    "address": "618 S Glasgow Ave, Inglewood, CA 90301",
+    "phone": "310-338-9971",
+    "email": "sales@challengercable.com",
+    "website": "http://challengercable.com/",
+    "notes": "Fiber and coax cable, FTTx and HFC products, enclosures and test equipment.",
+    "tags": [
+      "fiber and coax",
+      "FTTx and HFC",
+      "enclosures and test equipment"
+    ],
+    "source_url": "http://challengercable.com/",
+    "lat": 33.9555612,
+    "lon": -118.3716967
+  },
+  {
+    "id": 10,
+    "company": "GCG Telecom Solutions",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Power",
+      "Connectors"
+    ],
+    "city": "Chicago",
+    "state": "IL",
+    "address": "8550 W Bryn Mawr Ave, Suite 400, Chicago, IL 60631",
+    "phone": "877-424-9473",
+    "email": "connect@gogcg.com",
+    "website": "https://telecom.gogcg.com/",
+    "notes": "Nationwide distributor of fiber, copper and power products.",
+    "tags": [
+      "fiber",
+      "copper and power",
+      "nationwide distribution"
+    ],
+    "source_url": "https://telecom.gogcg.com/",
+    "lat": 41.8755616,
+    "lon": -87.6244212
+  },
+  {
+    "id": 11,
+    "company": "Power & Telephone Supply (Power & Tel)",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Broadband Supplies"
+    ],
+    "city": "Memphis",
+    "state": "TN",
+    "address": "",
+    "phone": "800-238-7514",
+    "email": "",
+    "website": "https://www.ptsupply.com/",
+    "notes": "National stocking distributor of telecom and fiber products.",
+    "tags": [
+      "stocking distributor",
+      "fiber optic cable",
+      "telecom supply chain"
+    ],
+    "source_url": "https://www.ptsupply.com/solution/fiber",
+    "lat": 35.146026,
+    "lon": -90.0517786
+  },
+  {
+    "id": 12,
+    "company": "Optical Cable Corporation (OCC)",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Connectors"
+    ],
+    "city": "Roanoke",
+    "state": "VA",
+    "address": "5290 Concourse Drive, Roanoke, VA 24019",
+    "phone": "800-622-7711",
+    "email": "",
+    "website": "http://www.occfiber.com/",
+    "notes": "US manufacturer of fiber optic cable and specialty connectivity.",
+    "tags": [
+      "fiber optic cable manufacturing",
+      "specialty connectivity",
+      "custom products"
+    ],
+    "source_url": "http://www.occfiber.com/contact",
+    "lat": 37.270973,
+    "lon": -79.9414313
+  },
+  {
+    "id": 13,
+    "company": "Cable Feeder Systems (CFS)",
+    "category": "Connectors",
+    "categories": [
+      "Connectors",
+      "Fiber",
+      "Cable"
+    ],
+    "city": "Charlotte",
+    "state": "NC",
+    "address": "6000 Fairview Drive, Suite 1200, Charlotte, NC 28210",
+    "phone": "980-446-4949",
+    "email": "info@cfsnetworks.com",
+    "website": "https://cfsnetworks.com/",
+    "notes": "Copper and fiber connectivity for telecom and data-center supply.",
+    "tags": [
+      "copper connectivity",
+      "fiber connectivity",
+      "telecom and data-center supply"
+    ],
+    "source_url": "https://cfsnetworks.com/",
+    "lat": 35.2272086,
+    "lon": -80.8430827
+  },
+  {
+    "id": 14,
+    "company": "RLH Industries",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Test Equipment"
+    ],
+    "city": "Orange",
+    "state": "CA",
+    "address": "936 N Main Street, Orange, CA 92867",
+    "phone": "800-877-1672",
+    "email": "info@fiberopticlink.com",
+    "website": "https://www.fiberopticlink.com/",
+    "notes": "Fiber optic products with technical support and product customization.",
+    "tags": [
+      "fiber optic products",
+      "technical support",
+      "product customization"
+    ],
+    "source_url": "https://www.fiberopticlink.com/contact-us",
+    "lat": 33.8029569,
+    "lon": -117.8667193
+  },
+  {
+    "id": 15,
+    "company": "Wesco",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Fiber",
+      "Enclosures",
+      "Cable"
+    ],
+    "city": "Pittsburgh",
+    "state": "PA",
+    "address": "",
+    "phone": "",
+    "email": "",
+    "website": "https://www.wesco.com/us/en/industries/utility-and-broadband/broadband-and-fttx.html",
+    "notes": "National distributor with a broadband and FTTx business.",
+    "tags": [
+      "broadband and FTTx",
+      "OSP fiber",
+      "conduit and enclosures"
+    ],
+    "source_url": "https://www.wesco.com/us/en/industries/utility-and-broadband/broadband-and-fttx.html",
+    "lat": 40.4406968,
+    "lon": -80.0025666
+  },
+  {
+    "id": 16,
+    "company": "Graybar",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Broadband Supplies"
+    ],
+    "city": "St. Louis",
+    "state": "MO",
+    "address": "11885 Lackland Road, St. Louis, MO 63146",
+    "phone": "855-347-2839",
+    "email": "",
+    "website": "https://www.graybar.com/",
+    "notes": "Employee-owned distributor of communications and electrical products.",
+    "tags": [
+      "communications cable",
+      "fiber optic cable",
+      "communications distribution"
+    ],
+    "source_url": "https://www.graybar.com/about-us",
+    "lat": 38.6993911,
+    "lon": -90.4383067
+  },
+  {
+    "id": 17,
+    "company": "Corning Optical Communications",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Connectors"
+    ],
+    "city": "Hickory",
+    "state": "NC",
+    "address": "",
+    "phone": "",
+    "email": "",
+    "website": "https://www.corning.com/optical-communications/worldwide/en/home/products/fiber-optic-cables.html",
+    "notes": "Manufacturer of outdoor, indoor/outdoor and indoor fiber cable.",
+    "tags": [
+      "outdoor fiber cable",
+      "indoor/outdoor fiber cable",
+      "indoor fiber cable"
+    ],
+    "source_url": "https://www.corning.com/optical-communications/worldwide/en/home/products/fiber-optic-cables.html",
+    "lat": 35.7333312,
+    "lon": -81.3442915
+  },
+  {
+    "id": 18,
+    "company": "DF Countryman (Countryman Network Supply)",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Cable",
+      "Fiber"
+    ],
+    "city": "Minneapolis",
+    "state": "MN",
+    "address": "",
+    "phone": "",
+    "email": "",
+    "website": "http://dfcco.com/",
+    "notes": "Communications supply distributor for telecom products across the US.",
+    "tags": [
+      "communications supply",
+      "telecom products",
+      "US distribution"
+    ],
+    "source_url": "http://dfcco.com/",
+    "lat": 44.9772995,
+    "lon": -93.2654692
+  },
+  {
+    "id": 19,
+    "company": "KGP Co.",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Fiber",
+      "Enclosures"
+    ],
+    "city": "Faribault",
+    "state": "MN",
+    "address": "3305 Highway 60 West, Faribault, MN 55021",
+    "phone": "800-328-5142",
+    "email": "",
+    "website": "http://kgpco.com/",
+    "notes": "Telecom distribution and broadband products.",
+    "tags": [
+      "telecom distribution",
+      "broadband products",
+      "fiber infrastructure"
+    ],
+    "source_url": "https://www.aflglobal.com/en/Contact/Distribution-Partners",
+    "lat": 44.2938294,
+    "lon": -93.3032448
+  },
+  {
+    "id": 20,
+    "company": "Accu-Tech",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Fiber",
+      "Cable"
+    ],
+    "city": "Alpharetta",
+    "state": "GA",
+    "address": "11350 Old Roswell Rd, Suite 100, Alpharetta, GA 30009",
+    "phone": "888-222-8832",
+    "email": "",
+    "website": "https://www.accu-tech.com/",
+    "notes": "Communications distribution and network infrastructure.",
+    "tags": [
+      "communications distribution",
+      "fiber products",
+      "network infrastructure"
+    ],
+    "source_url": "https://www.westell.com/contact/distributors",
+    "lat": 34.0755962,
+    "lon": -84.2945964
+  },
+  {
+    "id": 21,
+    "company": "American Cable Assemblies",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Connectors"
+    ],
+    "city": "Springfield",
+    "state": "MA",
+    "address": "",
+    "phone": "",
+    "email": "",
+    "website": "http://americancableassemblies.com/",
+    "notes": "Custom cable assemblies, fiber assemblies and power cords.",
+    "tags": [
+      "custom cable assemblies",
+      "fiber assemblies",
+      "power cords"
+    ],
+    "source_url": "http://americancableassemblies.com/",
+    "lat": 42.1018764,
+    "lon": -72.5886727
+  },
+  {
+    "id": 22,
+    "company": "Fast Track Fiber",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Enclosures",
+      "Racks",
+      "Tools",
+      "Test Equipment"
+    ],
+    "city": "Woodstock",
+    "state": "GA",
+    "address": "507 Hickory Ridge Trail, Suites 160 & 170, Woodstock, GA 30188",
+    "phone": "770-485-9388",
+    "email": "",
+    "website": "http://www.fasttrackfiber.com/",
+    "notes": "Custom fiber jumpers, splice enclosures and splicing and testing supplies.",
+    "tags": [
+      "custom fiber jumpers",
+      "splice enclosures",
+      "splicing and testing supplies"
+    ],
+    "source_url": "http://www.fasttrackfiber.com/",
+    "lat": 34.1014112,
+    "lon": -84.5192192
+  },
+  {
+    "id": 23,
+    "company": "Fiber Electronics",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors",
+      "Racks",
+      "Test Equipment"
+    ],
+    "city": "Baltimore",
+    "state": "MD",
+    "address": "1431 Wicomico Street, Baltimore, MD 21230",
+    "phone": "410-783-7894",
+    "email": "info@fiberelectronics.com",
+    "website": "http://www.fiberelectronics.com/",
+    "notes": "Fiber assemblies, connectors and adapters, fiber test equipment.",
+    "tags": [
+      "fiber assemblies",
+      "connectors and adapters",
+      "fiber testing equipment"
+    ],
+    "source_url": "http://www.fiberelectronics.com/",
+    "lat": 39.2763565,
+    "lon": -76.6330578
+  },
+  {
+    "id": 24,
+    "company": "FiberOne",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors"
+    ],
+    "city": "East Syracuse",
+    "state": "NY",
+    "address": "5 Technology Place, East Syracuse, NY 13057",
+    "phone": "315-434-8877",
+    "email": "sales@fiberonellc.com",
+    "website": "https://fiberonellc.com/",
+    "notes": "US-made fiber connectivity products and fiber assemblies.",
+    "tags": [
+      "fiber connectivity products",
+      "fiber assemblies",
+      "US manufacturing"
+    ],
+    "source_url": "https://fiberonellc.com/",
+    "lat": 43.0875234,
+    "lon": -76.0564746
+  },
+  {
+    "id": 25,
+    "company": "Heather Technologies",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Power",
+      "Tools",
+      "Test Equipment"
+    ],
+    "city": "",
+    "state": "CA",
+    "address": "",
+    "phone": "877-287-4080",
+    "email": "info@heathertc.com",
+    "website": "https://heathertechnologies.com/",
+    "notes": "Fiber and copper cabling, data-center power and test products.",
+    "tags": [
+      "fiber and copper cabling",
+      "data-center power",
+      "test products"
+    ],
+    "source_url": "https://heathertechnologies.com/",
+    "lat": 36.7014631,
+    "lon": -118.755997
+  },
+  {
+    "id": 26,
+    "company": "iFiber Optix",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors",
+      "Cable"
+    ],
+    "city": "Tustin",
+    "state": "CA",
+    "address": "14450 Chambers Road, Tustin, CA 92780",
+    "phone": "714-665-9796",
+    "email": "sales@ifiberoptix.com",
+    "website": "https://ifiberoptix.com/",
+    "notes": "US manufacturer of fiber optic assemblies and custom fiber solutions.",
+    "tags": [
+      "fiber optic assemblies",
+      "custom fiber solutions",
+      "US manufacturing"
+    ],
+    "source_url": "https://ifiberoptix.com/",
+    "lat": 33.7183639,
+    "lon": -117.8073868
+  },
+  {
+    "id": 27,
+    "company": "ISP Supplies",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Antennas",
+      "Enclosures",
+      "Cable"
+    ],
+    "city": "College Station",
+    "state": "TX",
+    "address": "10770 TX-30, Suite 500, College Station, TX 77845",
+    "phone": "855-947-7776",
+    "email": "sales@ispsupplies.com",
+    "website": "https://www.ispsupplies.com/",
+    "notes": "WISP equipment, wireless network gear and indoor/outdoor enclosures.",
+    "tags": [
+      "WISP equipment",
+      "wireless network gear",
+      "indoor and outdoor enclosures"
+    ],
+    "source_url": "http://www.ispsupplies.com/contact-us",
+    "lat": 30.6183939,
+    "lon": -96.3455991
+  },
+  {
+    "id": 28,
+    "company": "Maxcom",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Broadband Supplies"
+    ],
+    "city": "Orangevale",
+    "state": "CA",
+    "address": "6105 Main Avenue, Suite 14, Orangevale, CA 95662",
+    "phone": "209-339-2333",
+    "email": "sales@maxcomcorp.com",
+    "website": "https://www.maxcomcorp.com/",
+    "notes": "Fiber transport equipment, digital TV equipment and network solutions.",
+    "tags": [
+      "fiber transport equipment",
+      "digital TV equipment",
+      "network solutions"
+    ],
+    "source_url": "https://www.maxcomcorp.com/contact-us",
+    "lat": 38.6785145,
+    "lon": -121.2257818
+  },
+  {
+    "id": 29,
+    "company": "MJE Telestructure",
+    "category": "Power",
+    "categories": [
+      "Power",
+      "Connectors"
+    ],
+    "city": "New Bern",
+    "state": "NC",
+    "address": "500 Executive Parkway, New Bern, NC 28562",
+    "phone": "252-393-1111",
+    "email": "sales@mjetelestructure.com",
+    "website": "http://mje-telestructure.com/",
+    "notes": "Telecom DC power parts, new and surplus equipment, hard-to-find spares.",
+    "tags": [
+      "telecom DC power parts",
+      "new and surplus equipment",
+      "hard-to-find spares"
+    ],
+    "source_url": "http://mje-telestructure.com/",
+    "lat": 35.1068428,
+    "lon": -77.0398762
+  },
+  {
+    "id": 30,
+    "company": "Network Supply Services",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Cable",
+      "Fiber",
+      "Connectors",
+      "Power",
+      "Tools",
+      "Passive Components"
+    ],
+    "city": "Loganville",
+    "state": "GA",
+    "address": "1014 Karlee Blvd, Loganville, GA 30052",
+    "phone": "770-554-9885",
+    "email": "kaitlyn@nssi4u.com",
+    "website": "https://nssi4u.com/",
+    "notes": "Broadband equipment, fiber and cable, tools and passives.",
+    "tags": [
+      "broadband equipment",
+      "fiber and cable",
+      "tools and passives"
+    ],
+    "source_url": "https://nssi4u.com/",
+    "lat": 33.8389977,
+    "lon": -83.9007382
+  },
+  {
+    "id": 31,
+    "company": "PCE Source",
+    "category": "Power",
+    "categories": [
+      "Power",
+      "Racks",
+      "Fiber"
+    ],
+    "city": "Ruckersville",
+    "state": "VA",
+    "address": "",
+    "phone": "434-481-3565",
+    "email": "",
+    "website": "https://pcesource.org/",
+    "notes": "DC power systems, rectifiers and batteries, legacy telecom equipment.",
+    "tags": [
+      "DC power systems",
+      "rectifiers and batteries",
+      "legacy telecom equipment"
+    ],
+    "source_url": "https://pcesource.org/",
+    "lat": 38.2299885,
+    "lon": -78.3776146
+  },
+  {
+    "id": 32,
+    "company": "Roman Industries",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Antennas",
+      "Power",
+      "Connectors"
+    ],
+    "city": "Dallas",
+    "state": "TX",
+    "address": "10410 Markison Road, Dallas, TX 75238",
+    "phone": "214-221-0185",
+    "email": "Order@romanindustriesinc.com",
+    "website": "http://www.romanindustriesinc.com/",
+    "notes": "Tower materials, custom cable assemblies and power and electrical materials.",
+    "tags": [
+      "tower materials",
+      "custom cable assemblies",
+      "power and electrical materials"
+    ],
+    "source_url": "http://www.romanindustriesinc.com/",
+    "lat": 32.8917436,
+    "lon": -96.7040839
+  },
+  {
+    "id": 33,
+    "company": "SCS Telecom Supply",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Cable",
+      "Tools"
+    ],
+    "city": "Wentzville",
+    "state": "MO",
+    "address": "101 Enterprise Drive, Wentzville, MO 63385",
+    "phone": "636-281-1656",
+    "email": "sales@scstelecom.net",
+    "website": "http://scstelecom.net/",
+    "notes": "Fiber and cable, duct and couplings, splicing supplies.",
+    "tags": [
+      "fiber and cable",
+      "duct and couplings",
+      "splicing supplies"
+    ],
+    "source_url": "http://scstelecom.net/",
+    "lat": 38.819331,
+    "lon": -90.831389
+  },
+  {
+    "id": 34,
+    "company": "United Tel Supply",
+    "category": "Broadband Supplies",
+    "categories": [
+      "Broadband Supplies",
+      "Power",
+      "Fiber",
+      "Enclosures"
+    ],
+    "city": "San Angelo",
+    "state": "TX",
+    "address": "1841 Industrial Avenue, San Angelo, TX 76904",
+    "phone": "325-262-4031",
+    "email": "",
+    "website": "https://www.unitedtelsupply.com/",
+    "notes": "DC power systems, OSP fiber materials and refurbished telecom equipment.",
+    "tags": [
+      "DC power systems",
+      "OSP fiber materials",
+      "refurbished telecom equipment"
+    ],
+    "source_url": "https://www.unitedtelsupply.com/",
+    "lat": 31.4279189,
+    "lon": -100.4568687
+  },
+  {
+    "id": 35,
+    "company": "Wilcom",
+    "category": "Test Equipment",
+    "categories": [
+      "Test Equipment",
+      "Fiber",
+      "Passive Components"
+    ],
+    "city": "Meredith",
+    "state": "NH",
+    "address": "",
+    "phone": "800-222-1898",
+    "email": "sales@wilcominc.com",
+    "website": "https://www.wilcominc.com/",
+    "notes": "US manufacturer of fiber optic and copper telecom test equipment.",
+    "tags": [
+      "fiber optic test equipment",
+      "copper telecom testing",
+      "US manufacturing"
+    ],
+    "source_url": "https://www.wilcominc.com/",
+    "lat": 43.6567546,
+    "lon": -71.5011718
+  },
+  {
+    "id": 36,
+    "company": "CommScope",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Connectors",
+      "Antennas",
+      "Enclosures"
+    ],
+    "city": "Hickory",
+    "state": "NC",
+    "address": "1100 CommScope Place SE, Hickory, NC 28602",
+    "phone": "828-324-2200",
+    "email": "",
+    "website": "https://www.commscope.com/",
+    "notes": "Manufacturer of fiber cable, wireless infrastructure and network connectivity.",
+    "tags": [
+      "fiber-optic cable",
+      "wireless infrastructure",
+      "network connectivity"
+    ],
+    "source_url": "https://www.commscope.com/",
+    "lat": 35.7333312,
+    "lon": -81.3442915
+  },
+  {
+    "id": 37,
+    "company": "Panduit",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Connectors",
+      "Racks"
+    ],
+    "city": "Tinley Park",
+    "state": "IL",
+    "address": "18900 Panduit Drive, Tinley Park, IL 60487",
+    "phone": "800-777-3300",
+    "email": "",
+    "website": "https://www.panduit.com/",
+    "notes": "Manufacturer of fiber systems, copper cabling and network infrastructure.",
+    "tags": [
+      "fiber systems",
+      "copper cabling",
+      "network infrastructure"
+    ],
+    "source_url": "https://www.panduit.com/en/support/contact-us.html",
+    "lat": 41.5488658,
+    "lon": -87.8094024
+  },
+  {
+    "id": 38,
+    "company": "Leviton",
+    "category": "Connectors",
+    "categories": [
+      "Connectors",
+      "Cable",
+      "Fiber"
+    ],
+    "city": "Melville",
+    "state": "NY",
+    "address": "201 North Service Road, Melville, NY 11747",
+    "phone": "800-323-8920",
+    "email": "",
+    "website": "https://www.leviton.com/",
+    "notes": "Connectivity, network cabling and fiber-optic systems.",
+    "tags": [
+      "connectivity",
+      "network cabling",
+      "fiber-optic systems"
+    ],
+    "source_url": "https://www.leviton.com/en/company/locations",
+    "lat": 40.7830317,
+    "lon": -73.4202712
+  },
+  {
+    "id": 39,
+    "company": "Hubbell",
+    "category": "Connectors",
+    "categories": [
+      "Connectors",
+      "Cable",
+      "Enclosures"
+    ],
+    "city": "Shelton",
+    "state": "CT",
+    "address": "40 Waterview Drive, Shelton, CT 06484",
+    "phone": "475-882-4800",
+    "email": "",
+    "website": "https://www.hubbell.com/",
+    "notes": "Premise wiring, network connectivity and electrical solutions.",
+    "tags": [
+      "premise wiring",
+      "network connectivity",
+      "electrical solutions"
+    ],
+    "source_url": "https://www.hubbell.com/hubbell/en/contact-us",
+    "lat": 41.2959054,
+    "lon": -73.0806903
+  },
+  {
+    "id": 40,
+    "company": "Chatsworth Products",
+    "category": "Racks",
+    "categories": [
+      "Racks",
+      "Enclosures",
+      "Power"
+    ],
+    "city": "Simi Valley",
+    "state": "CA",
+    "address": "4175 Guardian Street, Simi Valley, CA 93063",
+    "phone": "818-735-6100",
+    "email": "",
+    "website": "https://www.chatsworth.com/",
+    "notes": "Network racks, data-center cabinets and rack power.",
+    "tags": [
+      "network racks",
+      "data-center cabinets",
+      "rack power"
+    ],
+    "source_url": "https://www.chatsworth.com/en-us/about-cpi/office-locations",
+    "lat": 34.2658583,
+    "lon": -118.7136072
+  },
+  {
+    "id": 41,
+    "company": "Sabre Industries",
+    "category": "Antennas",
+    "categories": [
+      "Antennas",
+      "Enclosures"
+    ],
+    "city": "Sioux City",
+    "state": "IA",
+    "address": "7101 Southbridge Drive, Sioux City, IA 51111",
+    "phone": "800-369-6690",
+    "email": "",
+    "website": "https://www.sabreindustries.com/",
+    "notes": "Telecom towers, wireless structures and telecom enclosures.",
+    "tags": [
+      "telecom towers",
+      "wireless structures",
+      "telecom enclosures"
+    ],
+    "source_url": "https://www.sabreindustries.com/contact-us",
+    "lat": 42.3992457,
+    "lon": -96.3717004
+  },
+  {
+    "id": 42,
+    "company": "Preformed Line Products",
+    "category": "Connectors",
+    "categories": [
+      "Connectors",
+      "Fiber",
+      "Cable"
+    ],
+    "city": "Mayfield Village",
+    "state": "OH",
+    "address": "660 Beta Drive, Mayfield Village, OH 44143",
+    "phone": "440-461-5200",
+    "email": "",
+    "website": "https://plp.com/",
+    "notes": "Cable hardware, fiber closures and cable anchoring.",
+    "tags": [
+      "cable hardware",
+      "fiber closures",
+      "cable anchoring"
+    ],
+    "source_url": "https://www.nema.org/membership/manufacturers/view/preformed-line-products",
+    "lat": 41.5595437,
+    "lon": -81.4439274
+  },
+  {
+    "id": 43,
+    "company": "AFL",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors",
+      "Passive Components",
+      "Test Equipment"
+    ],
+    "city": "Duncan",
+    "state": "SC",
+    "address": "170 Ridgeview Center Drive, Duncan, SC 29334",
+    "phone": "800-235-3423",
+    "email": "",
+    "website": "https://www.aflglobal.com/",
+    "notes": "Manufacturer of fiber optic cable, connectivity and test equipment.",
+    "tags": [
+      "fiber-optic cable",
+      "fiber connectivity",
+      "test and inspection"
+    ],
+    "source_url": "https://www.aflglobal.com/en/contact/contacts-and-feedback-forms/locations",
+    "lat": 34.9232616,
+    "lon": -82.1130579
+  },
+  {
+    "id": 44,
+    "company": "Clearfield",
+    "category": "Fiber",
+    "categories": [
+      "Fiber",
+      "Connectors",
+      "Enclosures"
+    ],
+    "city": "Minneapolis",
+    "state": "MN",
+    "address": "7050 Winnetka Avenue N, Minneapolis, MN 55428",
+    "phone": "763-476-6866",
+    "email": "",
+    "website": "https://www.seeclearfield.com/",
+    "notes": "Fiber management, fiber protection and FTTx deployment products.",
+    "tags": [
+      "fiber management",
+      "fiber protection",
+      "FTTx deployment"
+    ],
+    "source_url": "https://www.seeclearfield.com/contact-us",
+    "lat": 44.9772995,
+    "lon": -93.2654692
+  },
+  {
+    "id": 45,
+    "company": "Prysmian Group North America",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber"
+    ],
+    "city": "Highland Heights",
+    "state": "KY",
+    "address": "4 Tesseneer Drive, Highland Heights, KY 41076",
+    "phone": "859-572-8000",
+    "email": "",
+    "website": "https://na.prysmian.com/",
+    "notes": "Manufacturer of power cable, telecom cable and fiber-optic cable.",
+    "tags": [
+      "power cable",
+      "telecom cable",
+      "fiber-optic cable"
+    ],
+    "source_url": "https://na.prysmian.com/contact-us",
+    "lat": 39.0437401,
+    "lon": -84.4623443
+  },
+  {
+    "id": 46,
+    "company": "Superior Essex",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber"
+    ],
+    "city": "Atlanta",
+    "state": "GA",
+    "address": "5770 Powers Ferry Road NW, Suite 400, Atlanta, GA 30327",
+    "phone": "770-657-6000",
+    "email": "",
+    "website": "https://superioressex.com/",
+    "notes": "Manufacturer of communications cable and fiber-optic cable.",
+    "tags": [
+      "communications cable",
+      "fiber-optic cable",
+      "magnet wire"
+    ],
+    "source_url": "https://superioressexcommunications.com/contact-us",
+    "lat": 33.7544657,
+    "lon": -84.3898151
+  },
+  {
+    "id": 47,
+    "company": "Belden",
+    "category": "Cable",
+    "categories": [
+      "Cable",
+      "Fiber",
+      "Connectors"
+    ],
+    "city": "St. Louis",
+    "state": "MO",
+    "address": "1 N. Brentwood Boulevard, 15th Floor, St. Louis, MO 63105",
+    "phone": "314-854-8000",
+    "email": "",
+    "website": "https://www.belden.com/",
+    "notes": "Fiber systems, industrial cable and network connectivity.",
+    "tags": [
+      "fiber systems",
+      "industrial cable",
+      "network connectivity"
+    ],
+    "source_url": "https://www.belden.com/about/locations",
+    "lat": 38.6254063,
+    "lon": -90.190009
+  },
+  {
+    "id": 48,
+    "company": "Legrand North America",
+    "category": "Racks",
+    "categories": [
+      "Racks",
+      "Cable",
+      "Connectors",
+      "Power"
+    ],
+    "city": "West Hartford",
+    "state": "CT",
+    "address": "60 Woodlawn Street, West Hartford, CT 06110",
+    "phone": "860-233-6251",
+    "email": "",
+    "website": "https://www.legrand.us/",
+    "notes": "Network racks, cable management and data-center infrastructure.",
+    "tags": [
+      "network racks",
+      "cable management",
+      "data-center infrastructure"
+    ],
+    "source_url": "https://www.legrand.us/about-us/locations",
+    "lat": 41.7268846,
+    "lon": -72.7288288
+  },
+  {
+    "id": 49,
+    "company": "3M Communication Markets",
+    "category": "Connectors",
+    "categories": [
+      "Connectors",
+      "Fiber",
+      "Tools"
+    ],
+    "city": "Austin",
+    "state": "TX",
+    "address": "6801 River Place Boulevard, Austin, TX 78726",
+    "phone": "800-426-8688",
+    "email": "",
+    "website": "https://www.3m.com/telecom",
+    "notes": "Telecom access, fiber connectivity, splice and closure systems.",
+    "tags": [
+      "telecom access",
+      "fiber connectivity",
+      "splice and closure systems"
+    ],
+    "source_url": "https://www.3m.com/telecom",
+    "lat": 30.3959223,
+    "lon": -97.8446707
+  },
+  {
+    "id": 50,
+    "company": "Charles Industries",
+    "category": "Enclosures",
+    "categories": [
+      "Enclosures",
+      "Fiber",
+      "Power"
+    ],
+    "city": "Schaumburg",
+    "state": "IL",
+    "address": "1450 American Lane, 20th Floor, Schaumburg, IL 60173",
+    "phone": "847-806-6300",
+    "email": "",
+    "website": "https://www.charlesindustries.com/",
+    "notes": "Telecom enclosures, fiber housings and broadband infrastructure.",
+    "tags": [
+      "telecom enclosures",
+      "fiber housings",
+      "broadband infrastructure"
+    ],
+    "source_url": "https://www.charlesindustries.com/contact",
+    "lat": 42.0333608,
+    "lon": -88.083406
+  }
+]
