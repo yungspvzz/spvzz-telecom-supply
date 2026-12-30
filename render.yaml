@@ -1,0 +1,30 @@
+# Render Blueprint for Spvzz Telecom Supply.
+# One web service built from the Dockerfile, one encrypted persistent disk for the SQLite data file.
+# See DEPLOY.md for the phone steps.
+services:
+  - type: web
+    name: spvzz-telecom-supply
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter            # paid, always-on: about $7/month (required for a persistent disk)
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: spvzz-data
+      mountPath: /app/data   # the disk; the database file lives here and survives redeploys
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /app/data/app.db
+      # Render generates a strong random value on first deploy. Copy it from
+      # Dashboard -> spvzz-telecom-supply -> Environment -> APP_PASSWORD.
+      - key: APP_PASSWORD
+        generateValue: true
+      # Added by hand after the first deploy in Dashboard -> Environment:
+      #   APP_URL              = https://<your-service>.onrender.com
+      #   GOOGLE_CLIENT_ID     = (optional, for Gmail sending)
+      #   GOOGLE_CLIENT_SECRET = (optional, for Gmail sending)
+      # PORT is set by Render automatically (10000); the app listens on process.env.PORT.
