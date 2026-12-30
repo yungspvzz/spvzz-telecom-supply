@@ -1,0 +1,27 @@
+name: Assemble large files
+
+on:
+  push:
+    paths:
+      - 'build/parts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild public/app.js and public/us-states.json
+        run: |
+          set -e
+          cat build/parts/app.js.aa build/parts/app.js.ab build/parts/app.js.ac build/parts/app.js.ad > public/app.js
+          cat build/parts/us-states.json.aa build/parts/us-states.json.ab build/parts/us-states.json.ac > public/us-states.json
+          rm -rf build
+          git rm -q .github/workflows/assemble.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/app.js public/us-states.json build
+          git commit -m "Assemble public/app.js and public/us-states.json from parts"
+          git push
