@@ -1,0 +1,359 @@
+    case 'sup-view': {
+      S.f.sup.view = el.dataset.view; render(); return;
+    }
+    case 'sup-clear': { S.f.sup = { q: '', category: '', state: '', view: S.f.sup.view }; render(); return; }
+
+    // ---------- buyers ----------
+    case 'open-buyer': { location.hash = '#/buyers/' + el.dataset.id; return; }
+    case 'buyer-new': {
+      openModal({ title: 'Add buyer', html: buyerForm({}), okLabel: 'Add buyer', onOk: async (v) => {
+        if (!v.company.trim()) { toast('Company name is required', 'error'); return false; }
+        await api('/api/buyers', { method: 'POST', body: v });
+        await loadCore(); toast('Buyer added'); route();
+      } });
+      return;
+    }
+    case 'buyer-edit': {
+      const b = S.buyers.find((x) => x.id === Number(id)); if (!b) return;
+      openModal({ title: 'Edit buyer', html: buyerForm(b), okLabel: 'Save changes', onOk: async (v) => {
+        if (!v.company.trim()) { toast('Company name is required', 'error'); return false; }
+        await api('/api/buyers/' + id, { method: 'PUT', body: v });
+        await loadCore(); toast('Buyer saved'); route();
+      } });
+      return;
+    }
+    case 'buyer-delete': {
+      const b = S.buyers.find((x) => x.id === Number(id)); if (!b) return;
+      const ok = await confirmDialog('Delete buyer?', `Delete ${b.company}? Orders linked to this buyer are kept but lose the buyer link.`, 'Delete buyer', true);
+      if (!ok) return;
+      await api('/api/buyers/' + id, { method: 'DELETE' });
+      await loadCore(); toast('Buyer deleted');
+      S.f.buy = { q: '', type: '', status: '', state: '' };
+      if (location.hash === '#/buyers') route(); else location.hash = '#/buyers';
+      return;
+    }
+    case 'buy-clear': { S.f.buy = { q: '', type: '', status: '', state: '' }; render(); return; }
+
+    // ---------- orders ----------
+    case 'open-order': { location.hash = '#/orders/' + el.dataset.id; return; }
+    case 'bom-sample': {
+      const ta = $('#bom-text') || $('#new-bom');
+      if (ta) { ta.value = SAMPLE_BOM; toast('Sample BOM inserted'); }
+      return;
+    }
+    case 'order-create': {
+      const title = ($('#new-title') || {}).value || '';
+      if (!title.trim()) { toast('Add an order title', 'error'); $('#new-title') && $('#new-title').focus(); return; }
+      const body = {
+        buyer_id: ($('#new-buyer') || {}).value || null,
+        title: title.trim(),
+        need_by: ($('#new-needby') || {}).value || '',
+        notes: ($('#new-notes') || {}).value || '',
+        bom_text: ($('#new-bom') || {}).value || '',
+      };
+      const full = await api('/api/orders', { method: 'POST', body });
+      await refreshMeta();
+      toast('Order created');
+      location.hash = '#/orders/' + full.order.id;
+      return;
+    }
+    case 'order-edit': {
+      const o = S.order.order;
+      openModal({ title: 'Edit order ' + o.order_number, okLabel: 'Save changes', html: `
+        <div class="field"><label>Title *</label><input class="input" name="title" value="${esc(o.title)}" maxlength="200"></div>
+        <div class="field"><label>Buyer</label><select class="select" name="buyer_id"><option value="">— No buyer —</option>${BUYER_OPTIONS(o.buyer_id)}</select></div>
+        <div class="form-grid two">
+          <div class="field"><label>Need by</label><input class="input" type="date" name="need_by" value="${esc(o.need_by || '')}"></div>
+          <div class="field"><label>Notes</label><input class="input" name="notes" value="${esc(o.notes || '')}" maxlength="2000"></div>
+        </div>`, onOk: async (v) => {
+        if (!v.title.trim()) { toast('Title is required', 'error'); return false; }
+        await api('/api/orders/' + o.id, { method: 'PUT', body: v });
+        await refreshOrderAndRender(o.id, 'Order updated');
+      } });
+      return;
+    }
+    case 'order-delete': {
+      const o = S.order.order;
+      const ok = await confirmDialog('Delete order?', `Delete ${o.order_number} with its BOM, matches, messages and activity log? This cannot be undone.`, 'Delete order', true);
+      if (!ok) return;
+      await api('/api/orders/' + o.id, { method: 'DELETE' });
+      await refreshMeta(); toast('Order deleted'); location.hash = '#/orders';
+      return;
+    }
+    case 'bom-save': {
+      const o = S.order.order;
+      const text = ($('#bom-text') || {}).value || '';
+      if (!text.trim()) { toast('Paste BOM lines first', 'error'); return; }
+      await api('/api/orders/' + o.id + '/bom', { method: 'POST', body: { bom_text: text } });
+      await refreshOrderAndRender(o.id, 'BOM saved and parsed');
+      return;
+    }
+    case 'items-save': {
+      const o = S.order.order;
+      const items = o.bom_items.map((it) => ({ ...it }));
+      for (const inp of $$('[data-item-field]')) {
+        const it = items.find((x) => String(x.id) === inp.dataset.itemId); if (!it) continue;
+        const f = inp.dataset.itemField;
+        if (f === 'qty') it.qty = Math.max(0, Number(inp.value) || 0);
+        else if (f === 'unit') it.unit = inp.value.trim() || 'ea';
+        else it[f] = inp.value === '' ? null : Math.max(0, Number(inp.value) || 0);
+      }
+      await api('/api/orders/' + o.id + '/items', { method: 'PUT', body: { items } });
+      await refreshOrderAndRender(o.id, 'Prices saved');
+      return;
+    }
+    case 'order-match': {
+      const o = S.order.order;
+      if (S.settings.outreach_mode === 'automatic') {
+        const ok = await confirmDialog('Automatic mode is ON', 'Matching will draft outreach and send it through Gmail without review (if Gmail is connected). Continue?', 'Match and draft');
+        if (!ok) return;
+      }
+      toast('Matching suppliers…');
+      await api('/api/orders/' + o.id + '/match', { method: 'POST' });
+      await refreshOrderAndRender(o.id, 'Suppliers matched and outreach drafted');
+      return;
+    }
+    case 'confirm-supplier': {
+      const o = S.order.order; const sid = el.dataset.supplierId;
+      const m = o.matches.find((x) => String(x.supplier_id) === String(sid));
+      const ok = await confirmDialog('Confirm supplier', `Mark ${m ? m.company : 'this supplier'} as the supplier that can fill this order? The order moves to Supplier confirmed.`, 'Confirm supplier');
+      if (!ok) return;
+      await api(`/api/orders/${o.id}/suppliers/${sid}/confirm`, { method: 'POST' });
+      await refreshOrderAndRender(o.id, 'Supplier confirmed');
+      return;
+    }
+    case 'order-quote': {
+      const o = S.order.order;
+      toast('Building quote…');
+      await api('/api/orders/' + o.id + '/quote', { method: 'POST', body: {} });
+      await refreshOrderAndRender(o.id, 'Quote built and buyer email drafted');
+      return;
+    }
+    case 'order-mark-quote-sent': {
+      const o = S.order.order;
+      const ok = await confirmDialog('Mark quote as sent', `Mark quote ${o.quote_number} as sent outside the app? Any unsent buyer email draft is discarded and the order moves to Quote sent.`, 'Mark as sent');
+      if (!ok) return;
+      await api('/api/orders/' + o.id + '/quote/sent', { method: 'POST' });
+      await refreshOrderAndRender(o.id, 'Quote marked as sent');
+      return;
+    }
+    case 'buyer-accepted': {
+      const o = S.order.order;
+      openModal({ title: 'Buyer accepted the quote', okLabel: 'Log acceptance', html: `
+        <p class="confirm-text">Log that ${esc(S.order.buyer ? S.order.buyer.company : 'the buyer')} accepted quote ${esc(o.quote_number)} for ${money(o.quote_total)}. You can add their PO number or a note.</p>
+        <div class="field"><label>PO / reference (optional)</label><input class="input" name="reference" maxlength="200" placeholder="PO number or who confirmed"></div>`, onOk: async (v) => {
+        await api('/api/orders/' + o.id + '/buyer-accepted', { method: 'POST', body: v });
+        await refreshOrderAndRender(o.id, 'Buyer acceptance logged');
+      } });
+      return;
+    }
+    case 'payment-pending': {
+      const o = S.order.order;
+      const body = { action: 'pending', method: ($('#pay-method') || {}).value || '', reference: ($('#pay-ref') || {}).value || '', amount: ($('#pay-amount') || {}).value || '' };
+      await api('/api/orders/' + o.id + '/payment', { method: 'POST', body });
+      await refreshOrderAndRender(o.id, 'Payment marked as pending');
+      return;
+    }
+    case 'payment-confirm': {
+      const o = S.order.order;
+      const body = { action: 'confirm', method: ($('#pay-method') || {}).value || '', reference: ($('#pay-ref') || {}).value || '', amount: ($('#pay-amount') || {}).value || '' };
+      const ok = await confirmDialog('Confirm payment received', `Confirm that payment of ${money(body.amount || o.quote_total)}${body.reference ? ' (ref ' + body.reference + ')' : ''} has arrived? This closes the order.`, 'Confirm payment');
+      if (!ok) return;
+      await api('/api/orders/' + o.id + '/payment', { method: 'POST', body });
+      await refreshOrderAndRender(o.id, 'Payment confirmed — order complete');
+      return;
+    }
+
+    // ---------- outbox ----------
+    case 'outbox-filter': { S.f.outbox.status = el.dataset.status; render(); return; }
+    case 'msg-save': {
+      const v = readMsgCard(id); if (!v) return;
+      await api('/api/messages/' + id, { method: 'PUT', body: v });
+      await refreshOutbox('Draft saved');
+      return;
+    }
+    case 'msg-queue': {
+      const v = readMsgCard(id); if (!v) return;
+      if (!v.to_email.trim()) { toast('Add a recipient email first', 'error'); return; }
+      await api('/api/messages/' + id, { method: 'PUT', body: v });
+      await api('/api/messages/' + id + '/queue', { method: 'POST' });
+      await refreshOutbox('Queued. Approve it to send.');
+      return;
+    }
+    case 'msg-send': {
+      const v = readMsgCard(id); if (!v) return;
+      if (!v.to_email.trim()) { toast('Add a recipient email first', 'error'); return; }
+      if (!S.gmail || !S.gmail.connected) { toast('Gmail is not connected. Connect it in Settings, or use “Mark as sent manually”.', 'error'); return; }
+      const ok = await confirmDialog('Send this email?', `Send “${v.subject}” to ${v.to_email} from ${S.gmail.email || 'your Gmail account'}? This goes to a real recipient.`, 'Send now');
+      if (!ok) return;
+      await api('/api/messages/' + id, { method: 'PUT', body: v });
+      toast('Sending…');
+      try {
+        await api('/api/messages/' + id + '/send', { method: 'POST' });
+        await refreshOutbox('Email sent');
+      } catch (e) {
+        await refreshOutbox();
+        toast(e.message || 'Send failed', 'error');
+      }
+      return;
+    }
+    case 'msg-manual': {
+      const v = readMsgCard(id); if (!v) return;
+      const ok = await confirmDialog('Mark as sent manually', `Mark this message to ${v.to_email || v.to_name || 'the recipient'} as sent? Use this after you send it from your own email or another channel.`, 'Mark as sent');
+      if (!ok) return;
+      await api('/api/messages/' + id, { method: 'PUT', body: v });
+      await api('/api/messages/' + id + '/mark-sent', { method: 'POST' });
+      await refreshOutbox('Marked as sent');
+      return;
+    }
+    case 'msg-discard': {
+      const ok = await confirmDialog('Discard message', 'Discard this draft? You can restore it later as a draft from the Discarded tab.', 'Discard', true);
+      if (!ok) return;
+      await api('/api/messages/' + id + '/discard', { method: 'POST' });
+      await refreshOutbox('Draft discarded');
+      return;
+    }
+    case 'msg-restore': {
+      await api('/api/messages/' + id + '/restore', { method: 'POST' });
+      await refreshOutbox('Restored to draft');
+      return;
+    }
+    case 'send-all-queued': {
+      const queued = S.messages.filter((m) => m.status === 'queued');
+      if (!queued.length) return;
+      if (!S.gmail || !S.gmail.connected) { toast('Gmail is not connected. Connect it in Settings first.', 'error'); return; }
+      const ok = await confirmDialog(`Send ${queued.length} queued message(s)?`, `These go to real recipients from ${S.gmail.email || 'your Gmail account'}: ${queued.map((m) => m.to_email).join(', ')}.`, 'Send all now');
+      if (!ok) return;
+      toast('Sending…');
+      const r = await api('/api/messages/send-queued', { method: 'POST' });
+      const okCount = r.results.filter((x) => x.ok).length;
+      const fail = r.results.filter((x) => !x.ok);
+      await refreshOutbox();
+      toast(fail.length ? `${okCount} sent, ${fail.length} failed: ${fail[0].error}` : `${okCount} message(s) sent`, fail.length ? 'error' : 'ok');
+      return;
+    }
+
+    // ---------- settings ----------
+    case 'settings-save': {
+      const body = {};
+      for (const inp of $$('[data-setting]')) body[inp.dataset.setting] = inp.value;
+      const modeEl = $('input[name="outreach_mode"]:checked');
+      const mode = modeEl ? modeEl.value : 'review';
+      const wasAuto = S.settings.outreach_mode === 'automatic';
+      if (mode === 'automatic' && !wasAuto) {
+        const ok = await confirmDialog('Turn on automatic sending?', 'New supplier outreach and quote emails will be queued and sent immediately through Gmail, with no approval step. You can switch back to Review first at any time.', 'Turn on automatic');
+        if (!ok) return;
+      }
+      body.outreach_mode = mode;
+      const resp = await api('/api/settings', { method: 'PUT', body });
+      S.settings = resp.settings; S.gmail = resp.gmail;
+      toast('Settings saved');
+      render();
+      return;
+    }
+    case 'gmail-disconnect': {
+      const ok = await confirmDialog('Disconnect Gmail', 'The app will no longer be able to send email until you reconnect.', 'Disconnect', true);
+      if (!ok) return;
+      const resp = await api('/api/gmail/disconnect', { method: 'POST' });
+      S.settings = resp.settings; S.gmail = resp.gmail;
+      toast('Gmail disconnected'); render();
+      return;
+    }
+    case 'copy-redirect': {
+      const text = S.gmail.redirect_uri || '';
+      try { await navigator.clipboard.writeText(text); toast('Redirect URI copied'); } catch { toast('Copy failed. Select and copy the text.', 'error'); }
+      return;
+    }
+    case 'logout': {
+      await api('/api/logout', { method: 'POST' });
+      location.href = '/login';
+      return;
+    }
+    default: return;
+  }
+}
+
+// ---------- delegated events ----------
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  if (action === 'row-open') return;
+  // Let real links and nested buttons do their own job.
+  const nested = e.target.closest('a[href], button, input, select, textarea');
+  if (nested && nested !== el) return;
+  if (el.tagName === 'A' && el.getAttribute('href')) return;
+  e.preventDefault();
+  try {
+    await handleAction(action, el);
+  } catch (err) {
+    console.error(err);
+    toast(err.message || 'Something went wrong', 'error');
+  }
+});
+document.addEventListener('input', (e) => {
+  const f = e.target.closest('[data-filter]');
+  if (f) {
+    const [grp, key] = f.dataset.filter.split('.');
+    S.f[grp][key] = f.value;
+    if (grp === 'sup') paintSuppliers();
+    if (grp === 'buy') paintBuyers();
+    return;
+  }
+  const priceInput = e.target.closest('[data-item-field]');
+  if (priceInput) {
+    const field = priceInput.dataset.itemField;
+    const id = priceInput.dataset.itemId;
+    const row = priceInput.closest('[data-item-row]');
+    if (!row) return;
+    const get = (k) => { const x = row.querySelector(`[data-item-field="${k}"]`); return x ? x.value : ''; };
+    const markup = Number((S.settings && S.settings.markup_percent) || 0);
+    const qty = Number(get('qty')) || 0;
+    const cost = get('unit_cost') === '' ? null : Number(get('unit_cost'));
+    const priceRaw = get('unit_price');
+    const eff = priceRaw !== '' ? Number(priceRaw) : (cost != null ? Math.round(cost * (1 + markup / 100) * 100) / 100 : null);
+    const totalEl = row.querySelector(`[data-line-total="${id}"]`);
+    if (totalEl) totalEl.innerHTML = eff != null ? money(eff * qty) : '<span class="muted">TBD</span>';
+    if (field === 'unit_cost') {
+      const pi = row.querySelector('[data-item-field="unit_price"]');
+      if (pi && cost != null) pi.placeholder = (Math.round(cost * (1 + markup / 100) * 100) / 100).toFixed(2);
+    }
+    return;
+  }
+  if (e.target.name === 'outreach_mode') { $$('.mode-card').forEach((c) => c.classList.toggle('selected', c.querySelector('input').checked)); return; }
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.name === 'outreach_mode') { $$('.mode-card').forEach((c) => c.classList.toggle('selected', c.querySelector('input').checked)); return; }
+  if (e.target.matches('input[type="file"][data-file-target]')) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const target = $('#' + e.target.dataset.fileTarget);
+    if (!target) return;
+    if (file.size > 1024 * 1024) { toast('File is too large (max 1 MB of text)', 'error'); return; }
+    const text = await file.text();
+    target.value = text; target.focus();
+    toast(`Loaded ${file.name} (${text.length} characters). Review it, then save.`);
+  }
+});
+window.addEventListener('hashchange', route);
+
+// ---------- boot ----------
+(async function boot() {
+  try {
+    await loadCore();
+  } catch (e) {
+    $('#app').innerHTML = emptyState('Could not load the app', e.message || 'Unknown error');
+    return;
+  }
+  // Handle Gmail OAuth redirect flags.
+  const params = new URLSearchParams(location.search);
+  const gmailFlag = params.get('gmail');
+  if (gmailFlag) {
+    if (gmailFlag === 'connected') toast('Gmail connected. You can now send approved emails.');
+    else if (gmailFlag === 'not_configured') toast('Google keys are not set on the server yet. See the Gmail card in Settings.', 'error');
+    else if (gmailFlag === 'denied') toast('Google sign-in was cancelled.', 'error');
+    else toast('Gmail connection failed: ' + (S.gmail.last_error || 'unknown error'), 'error');
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  if (!location.hash) location.hash = '#/suppliers';
+  await route();
+})();
