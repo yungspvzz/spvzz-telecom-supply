@@ -1,0 +1,370 @@
+      const ang = (k - 1) * 2.1; const r = k === 1 ? 0 : 11;
+      const [x, y] = proj(s.lon, s.lat);
+      const mx = x + Math.cos(ang) * r, my = y + Math.sin(ang) * r;
+      return `<g class="marker" data-action="open-supplier" data-id="${s.id}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})">
+        <circle r="12" class="marker-hit"/><circle r="5.5" class="marker-dot"/><title>${esc(s.company)} — ${esc([s.city, s.state].filter(Boolean).join(', '))}</title></g>`;
+    }).join('');
+    svg.innerHTML = `<g class="states">${mapSvgCache}</g><g class="markers">${markers}</g>`;
+    const missing = list.filter((s) => !(typeof s.lat === 'number' && typeof s.lon === 'number')).length;
+    const hint = $('.map-head .muted'); if (hint && missing) hint.textContent = `${missing} supplier(s) have no map location yet and appear only in the list below.`;
+  } catch (e) {
+    svg.insertAdjacentHTML('afterend', `<p class="hint">Map could not load. Use the list below.</p>`);
+  }
+}
+function viewSupplierDetail(id) {
+  const s = S.suppliers.find((x) => String(x.id) === String(id));
+  if (!s) return emptyState('Supplier not found', 'It may have been deleted.', `<a class="btn primary" href="#/suppliers">Back to Suppliers</a>`);
+  const coords = [s.city, s.state].filter(Boolean).join(', ');
+  const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.address || (coords ? coords + ', USA' : s.company));
+  return `
+  <div class="detail-nav">${backLink('#/suppliers', 'All suppliers')}</div>
+  <section class="card detail-head">
+    <div class="detail-main">
+      <div class="avatar">${esc(initials(s.company))}</div>
+      <div>
+        <h1 class="detail-title">${esc(s.company)}</h1>
+        <div class="detail-sub">${icon('pin')} ${esc(s.address || coords || 'Location not listed')}</div>
+        <div class="chips">${catChip(s.category)}${(s.categories || []).filter((c) => c !== s.category).map(catChip).join('')}</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      ${s.email ? `<a class="btn soft" href="mailto:${esc(s.email)}">${icon('mail')} Email</a>` : ''}
+      ${safeUrl(s.website) ? `<a class="btn soft" href="${esc(safeUrl(s.website))}" target="_blank" rel="noopener noreferrer">${icon('globe')} Website</a>` : ''}
+      <button class="btn ghost" data-action="supplier-edit" data-id="${s.id}">${icon('edit')} Edit</button>
+      <button class="btn ghost danger-text" data-action="supplier-delete" data-id="${s.id}">${icon('trash')} Delete</button>
+    </div>
+  </section>
+  <div class="info-grid">
+    <section class="card info-card">
+      <h3>Contact</h3>
+      <dl class="kv">
+        <dt>Address</dt><dd>${esc(s.address || '—')}${s.address ? ` <a class="link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">Map ${icon('external')}</a>` : ''}</dd>
+        <dt>City / State</dt><dd>${esc(coords || '—')}</dd>
+        <dt>Phone</dt><dd>${s.phone ? `<a class="link" href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : '—'}</dd>
+        <dt>Email</dt><dd>${s.email ? `<a class="link" href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : '—'}</dd>
+        <dt>Website</dt><dd>${safeUrl(s.website) ? extLink(s.website, hostOf(s.website)) : '—'}</dd>
+        <dt>Source</dt><dd>${safeUrl(s.source_url) ? extLink(s.source_url, 'Source page') : '—'}</dd>
+      </dl>
+    </section>
+    <section class="card info-card">
+      <h3>Capabilities</h3>
+      ${(s.tags || []).length ? tagList(s.tags) : '<p class="muted">No capability tags yet.</p>'}
+      <h3 class="mt">Notes</h3>
+      <p class="prose">${esc(s.notes || 'No notes yet.')}</p>
+    </section>
+  </div>`;
+}
+function supplierForm(s = {}) {
+  const cats = S.meta ? S.meta.categories : [];
+  const states = S.meta ? S.meta.states : [];
+  const selectedCats = s.categories || (s.category ? [s.category] : []);
+  return `
+    <div class="field"><label>Company name *</label><input class="input" name="company" value="${esc(s.company || '')}" required maxlength="160"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Primary category</label><select class="select" name="category">${cats.map((c) => `<option ${s.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Other categories</label><input class="input" name="categories" value="${esc((s.categories || []).filter((c) => c !== s.category).join(', '))}" placeholder="Fiber, Connectors, Tools"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>City</label><input class="input" name="city" value="${esc(s.city || '')}" maxlength="80"></div>
+      <div class="field"><label>State</label><select class="select" name="state"><option value="">—</option>${states.map((st) => `<option ${s.state === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>Street address</label><input class="input" name="address" value="${esc(s.address || '')}" maxlength="200"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Phone</label><input class="input" name="phone" value="${esc(s.phone || '')}" maxlength="40"></div>
+      <div class="field"><label>Email</label><input class="input" name="email" type="email" value="${esc(s.email || '')}" maxlength="120"></div>
+    </div>
+    <div class="field"><label>Website</label><input class="input" name="website" value="${esc(s.website || '')}" placeholder="https://" maxlength="300"></div>
+    <div class="field"><label>Capability tags (comma separated)</label><input class="input" name="tags" value="${esc((s.tags || []).join(', '))}" placeholder="fiber cable, splice closures, OSP supplies"></div>
+    <div class="field"><label>Notes</label><textarea class="textarea" name="notes" rows="3" maxlength="1000">${esc(s.notes || '')}</textarea></div>
+    <div class="field"><label>Source link</label><input class="input" name="source_url" value="${esc(s.source_url || '')}" placeholder="https://" maxlength="400"></div>`;
+}
+
+// =====================================================================
+// BUYERS
+// =====================================================================
+function filteredBuyers() {
+  const f = S.f.buy;
+  return S.buyers.filter((b) => {
+    if (f.type && b.type !== f.type) return false;
+    if (f.status && b.status !== f.status) return false;
+    if (f.state && b.state !== f.state) return false;
+    return matches([b.company, b.type, b.city, b.state, b.project_name, b.estimated_need, b.timeline, b.status, b.notes].join(' '), f.q.trim());
+  });
+}
+function viewBuyers() {
+  const f = S.f.buy;
+  const types = S.meta ? S.meta.buyer_types : [];
+  const statuses = S.meta ? S.meta.buyer_statuses : [];
+  const states = [...new Set(S.buyers.map((b) => b.state).filter(Boolean))].sort();
+  return `
+  <section class="page-head">
+    <div>
+      <h1>Buyers</h1>
+      <p class="sub">Carriers, ISPs, tower companies, utilities, data centers and contractors with active contracts or upcoming projects that need telecom hardware and materials.</p>
+    </div>
+    <div class="head-actions"><button class="btn primary" data-action="buyer-new">${icon('plus')} Add buyer</button></div>
+  </section>
+  <div class="card filter-card">
+    <div class="search-wrap">${icon('search')}<input id="buy-q" type="search" data-filter="buy.q" value="${esc(f.q)}" placeholder="Search company, project, need, state…" autocomplete="off" aria-label="Search buyers"></div>
+    <select class="select" data-filter="buy.type" aria-label="Filter by type"><option value="">All types</option>${types.map((t) => `<option ${f.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <select class="select" data-filter="buy.status" aria-label="Filter by status"><option value="">All statuses</option>${statuses.map((t) => `<option ${f.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <select class="select" data-filter="buy.state" aria-label="Filter by state"><option value="">All states</option>${states.map((st) => `<option ${f.state === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select>
+  </div>
+  <div id="buy-results"></div>`;
+}
+function paintBuyers() {
+  const el = $('#buy-results'); if (!el) return;
+  const list = filteredBuyers();
+  if (!list.length) { el.innerHTML = emptyState('No buyers match', 'Try a different search word or filter.', `<button class="btn ghost" data-action="buy-clear">Clear filters</button>`); return; }
+  el.innerHTML = `
+    <div class="card table-card">
+      <div class="table-meta"><strong>${list.length}</strong> of ${S.buyers.length} buyer leads</div>
+      <div class="table-wrap">
+        <table class="data responsive">
+          <thead><tr><th>Company</th><th>Location</th><th>Project / contract</th><th>Estimated need</th><th>Timeline</th><th>Status</th><th>Source</th></tr></thead>
+          <tbody>
+            ${list.map((b) => `
+              <tr class="row-click" data-action="open-buyer" data-id="${b.id}">
+                <td class="cell-main" data-label="Company">
+                  <a class="cell-title" href="#/buyers/${b.id}">${esc(b.company)}</a>
+                  <div class="cell-sub"><span class="chip type">${esc(b.type)}</span></div>
+                </td>
+                <td data-label="Location">${esc([b.city, b.state].filter(Boolean).join(', ') || '—')}</td>
+                <td data-label="Project">${esc(b.project_name || '—')}</td>
+                <td data-label="Estimated need" class="need-cell">${esc(b.estimated_need || '—')}</td>
+                <td data-label="Timeline" class="cell-hide-m">${esc(b.timeline || '—')}</td>
+                <td data-label="Status"><span class="status ${BUYER_STATUS_CLS[b.status] || 'st-slate'}">${esc(b.status)}</span></td>
+                <td data-label="Source">${b.source_link ? `<a class="link ext" href="${esc(safeUrl(b.source_link) || b.source_link)}" target="_blank" rel="noopener noreferrer" title="Open source">Source ${icon('external')}</a>` : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function viewBuyerDetail(id) {
+  const b = S.buyers.find((x) => String(x.id) === String(id));
+  if (!b) return emptyState('Buyer not found', 'It may have been deleted.', `<a class="btn primary" href="#/buyers">Back to Buyers</a>`);
+  const related = S.orders.filter((o) => o.buyer_id === b.id);
+  return `
+  <div class="detail-nav">${backLink('#/buyers', 'All buyers')}</div>
+  <section class="card detail-head">
+    <div class="detail-main">
+      <div class="avatar alt">${esc(initials(b.company))}</div>
+      <div>
+        <h1 class="detail-title">${esc(b.company)}</h1>
+        <div class="detail-sub">${icon('pin')} ${esc([b.city, b.state].filter(Boolean).join(', ') || 'Location not listed')} · ${esc(b.type)}</div>
+        <div class="chips"><span class="status ${BUYER_STATUS_CLS[b.status] || 'st-slate'}">${esc(b.status)}</span></div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <a class="btn primary" href="#/orders/new?buyer=${b.id}">${icon('plus')} Create order</a>
+      ${b.contact_email ? `<a class="btn soft" href="mailto:${esc(b.contact_email)}">${icon('mail')} Email</a>` : ''}
+      <button class="btn ghost" data-action="buyer-edit" data-id="${b.id}">${icon('edit')} Edit</button>
+      <button class="btn ghost danger-text" data-action="buyer-delete" data-id="${b.id}">${icon('trash')} Delete</button>
+    </div>
+  </section>
+  <div class="info-grid">
+    <section class="card info-card span-2">
+      <h3>Project / contract</h3>
+      <p class="prose strong">${esc(b.project_name || '—')}</p>
+      <h3 class="mt">Estimated need</h3>
+      <p class="prose">${esc(b.estimated_need || '—')}</p>
+      <h3 class="mt">Timeline</h3>
+      <p class="prose">${esc(b.timeline || '—')}</p>
+    </section>
+    <section class="card info-card">
+      <h3>Details</h3>
+      <dl class="kv">
+        <dt>Type</dt><dd>${esc(b.type)}</dd>
+        <dt>Location</dt><dd>${esc([b.city, b.state].filter(Boolean).join(', ') || '—')}</dd>
+        <dt>Status</dt><dd>${esc(b.status)}</dd>
+        <dt>Contact</dt><dd>${esc(b.contact_name || '—')}${b.contact_email ? `<br><a class="link" href="mailto:${esc(b.contact_email)}">${esc(b.contact_email)}</a>` : ''}</dd>
+        <dt>Source</dt><dd>${b.source_link ? extLink(b.source_link, 'Open source link') : '—'}</dd>
+      </dl>
+      <h3 class="mt">Notes</h3>
+      <p class="prose">${esc(b.notes || '—')}</p>
+    </section>
+    <section class="card info-card span-2">
+      <h3>Orders for this buyer</h3>
+      ${related.length ? `<div class="plain-list">${related.map((o) => `<a class="plain-row" href="#/orders/${o.id}"><span><strong>${esc(o.title)}</strong><small>${esc(o.order_number)} · ${dayLabel(o.need_by)}</small></span>${statusChip(o.status)}</a>`).join('')}</div>` : `<p class="muted">No orders yet.</p><a class="btn soft" href="#/orders/new?buyer=${b.id}">${icon('plus')} Create the first order</a>`}
+    </section>
+  </div>`;
+}
+function buyerForm(b = {}) {
+  const types = S.meta ? S.meta.buyer_types : [];
+  const statuses = S.meta ? S.meta.buyer_statuses : [];
+  const states = S.meta ? S.meta.states : [];
+  return `
+    <div class="field"><label>Company / organization *</label><input class="input" name="company" value="${esc(b.company || '')}" required maxlength="160"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Type</label><select class="select" name="type">${types.map((t) => `<option ${b.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      <div class="field"><label>Status</label><select class="select" name="status">${statuses.map((t) => `<option ${b.status === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>City / region</label><input class="input" name="city" value="${esc(b.city || '')}" maxlength="80"></div>
+      <div class="field"><label>State</label><select class="select" name="state"><option value="">—</option>${states.map((st) => `<option ${b.state === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>Project or contract name</label><input class="input" name="project_name" value="${esc(b.project_name || '')}" maxlength="200"></div>
+    <div class="field"><label>Estimated need</label><textarea class="textarea" name="estimated_need" rows="3" maxlength="1500">${esc(b.estimated_need || '')}</textarea></div>
+    <div class="field"><label>Timeline</label><input class="input" name="timeline" value="${esc(b.timeline || '')}" maxlength="400"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Contact name (optional)</label><input class="input" name="contact_name" value="${esc(b.contact_name || '')}" maxlength="120"></div>
+      <div class="field"><label>Contact email (optional)</label><input class="input" name="contact_email" type="email" value="${esc(b.contact_email || '')}" maxlength="160"></div>
+    </div>
+    <div class="field"><label>Source link</label><input class="input" name="source_link" value="${esc(b.source_link || '')}" placeholder="https://" maxlength="500"></div>
+    <div class="field"><label>Notes</label><textarea class="textarea" name="notes" rows="3" maxlength="1500">${esc(b.notes || '')}</textarea></div>`;
+}
+
+// =====================================================================
+// ORDERS
+// =====================================================================
+const BUYER_OPTIONS = (selected) => S.buyers.map((b) => `<option value="${b.id}" ${String(selected) === String(b.id) ? 'selected' : ''}>${esc(b.company)}${b.project_name ? ' — ' + esc(b.project_name) : ''} (${esc(b.state)})</option>`).join('');
+
+function viewOrders() {
+  const list = S.orders;
+  const counts = {};
+  for (const o of list) counts[o.status] = (counts[o.status] || 0) + 1;
+  const summary = S.meta ? S.meta.order_statuses : Object.keys(ORDER_STATUS);
+  return `
+  <section class="page-head">
+    <div>
+      <h1>Orders</h1>
+      <p class="sub">The order pipeline: from buyer request to payment confirmation. Each order keeps its BOM, supplier matches, drafts, quote and activity log.</p>
+    </div>
+    <div class="head-actions"><a class="btn primary" href="#/orders/new">${icon('plus')} New order</a></div>
+  </section>
+  <div class="pipeline-summary card">
+    ${summary.map((s) => `<div class="ps-item"><span class="ps-num">${counts[s] || 0}</span><span class="status ${ORDER_STATUS[s].cls}">${esc(ORDER_STATUS[s].label)}</span></div>`).join('')}
+  </div>
+  ${list.length ? `
+  <div class="card table-card">
+    <div class="table-meta"><strong>${list.length}</strong> order${list.length === 1 ? '' : 's'}</div>
+    <div class="table-wrap">
+      <table class="data responsive">
+        <thead><tr><th>Order</th><th>Buyer</th><th>Status</th><th>Quote total</th><th>Payment</th><th>Need by</th><th>Updated</th></tr></thead>
+        <tbody>
+          ${list.map((o) => `
+            <tr class="row-click" data-action="open-order" data-id="${o.id}">
+              <td class="cell-main" data-label="Order"><a class="cell-title" href="#/orders/${o.id}">${esc(o.order_number)} · ${esc(o.title)}</a><div class="cell-sub">${o.bom_items.length} BOM item(s)${o.supplier_company ? ' · ' + esc(o.supplier_company) : ''}</div></td>
+              <td data-label="Buyer">${esc(o.buyer_company || '—')}${o.buyer_type ? `<div class="cell-sub">${esc(o.buyer_type)}</div>` : ''}</td>
+              <td data-label="Status">${statusChip(o.status)}</td>
+              <td data-label="Quote total">${o.quote_number ? `${money(o.quote_total)}<div class="cell-sub">${esc(o.quote_number)}</div>` : '—'}</td>
+              <td data-label="Payment">${payChip(o.payment_status)}</td>
+              <td data-label="Need by">${dayLabel(o.need_by)}</td>
+              <td data-label="Updated" class="cell-hide-m">${fmtDate(o.updated_at)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>` : emptyState('No orders yet', 'Create an order from a buyer lead, attach the BOM, and the app will match suppliers and draft the outreach.', `<a class="btn primary" href="#/orders/new">${icon('plus')} New order</a>`)}`;
+}
+
+function viewOrderNew() {
+  const preBuyer = S.route.query.get('buyer') || '';
+  const buyer = S.buyers.find((b) => String(b.id) === String(preBuyer));
+  return `
+  <div class="detail-nav">${backLink('#/orders', 'All orders')}</div>
+  <section class="page-head tight">
+    <div><h1>New order request</h1><p class="sub">Start from a buyer lead${buyer ? ' — ' + esc(buyer.company) : ''}. Add the BOM now or later.</p></div>
+  </section>
+  <div class="card card-pad form-card">
+    <div class="form-grid two">
+      <div class="field"><label>Buyer</label><select class="select" id="new-buyer"><option value="">— Select a buyer —</option>${BUYER_OPTIONS(preBuyer)}</select></div>
+      <div class="field"><label>Order title *</label><input class="input" id="new-title" maxlength="200" placeholder="e.g. 144F OSP fiber and closures for Q1 build" value="${buyer && buyer.project_name ? esc(buyer.project_name) + ' — materials' : ''}"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Need by (optional)</label><input class="input" id="new-needby" type="date"></div>
+      <div class="field"><label>Notes (optional)</label><input class="input" id="new-notes" maxlength="2000" placeholder="Delivery state, special terms, contact…"></div>
+    </div>
+    <div class="field">
+      <div class="label-row"><label>Bill of materials (BOM)</label><button class="btn link-btn" type="button" data-action="bom-sample">Insert sample BOM</button></div>
+      <textarea class="textarea mono" id="new-bom" rows="9" placeholder="One item per line. Examples:&#10;10 x 144F single-mode outdoor fiber cable&#10;40 x SC/APC fast connector&#10;12 | 24-port fiber splice closure&#10;5000 ft | HDPE conduit">${esc(SAMPLE_BOM)}</textarea>
+      <div class="hint">Formats: <code>10 x item</code>, <code>10, item</code>, <code>qty | item | category</code>, or <code>item</code> (qty 1). You can paste from a file or email.</div>
+      <label class="file-label">${icon('file')} Attach a BOM file (.txt or .csv)<input type="file" id="new-bom-file" accept=".txt,.csv,text/plain,text/csv" data-file-target="new-bom"></label>
+    </div>
+    <div class="form-actions">
+      <a class="btn ghost" href="#/orders">Cancel</a>
+      <button class="btn primary" type="button" data-action="order-create">${icon('plus')} Create order</button>
+    </div>
+  </div>`;
+}
+
+function viewOrderDetail() {
+  const full = S.order;
+  if (!full) return emptyState('Order not found', S.loadError || 'It may have been deleted.', `<a class="btn primary" href="#/orders">Back to Orders</a>`);
+  const o = full.order;
+  const settings = S.settings || {};
+  const statusIdx = S.meta ? S.meta.order_statuses.indexOf(o.status) : 0;
+  const steps = S.meta ? S.meta.order_statuses : Object.keys(ORDER_STATUS);
+  const nextStep = nextStepText(o);
+  return `
+  <div class="detail-nav">${backLink('#/orders', 'All orders')}</div>
+  <section class="card detail-head">
+    <div class="detail-main">
+      <div class="order-badge">${esc(o.order_number)}</div>
+      <div>
+        <h1 class="detail-title">${esc(o.title)}</h1>
+        <div class="detail-sub">${full.buyer ? `<a class="link" href="#/buyers/${full.buyer.id}">${esc(full.buyer.company)}</a> · ${esc(full.buyer.type)} · ${esc([full.buyer.city, full.buyer.state].filter(Boolean).join(', '))}` : 'No buyer linked'}${o.need_by ? ` · Need by ${dayLabel(o.need_by)}` : ''}</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      ${statusChip(o.status)} ${payChip(o.payment_status)}
+      <button class="btn ghost" data-action="order-edit" data-id="${o.id}">${icon('edit')} Edit</button>
+      <button class="btn ghost danger-text" data-action="order-delete" data-id="${o.id}">${icon('trash')} Delete</button>
+    </div>
+  </section>
+
+  <section class="card stepper-card">
+    <div class="stepper">
+      ${steps.map((st, i) => `<div class="step ${i < statusIdx ? 'done' : ''} ${i === statusIdx ? 'current' : ''}">
+        <div class="step-dot">${i < statusIdx ? icon('check') : i + 1}</div>
+        <div class="step-label">${esc(ORDER_STATUS[st].label)}</div>
+      </div>`).join('')}
+    </div>
+  </section>
+
+  <div class="order-grid">
+    <div class="stack">
+      ${bomCard(o, settings)}
+      ${matchCard(full)}
+      ${quoteCard(full, settings)}
+    </div>
+    <div class="stack">
+      <section class="card card-pad next-card">
+        <h3>${icon('wand')} Next step</h3>
+        <p class="next-text">${esc(nextStep)}</p>
+        ${orderActionBox(full)}
+      </section>
+      ${messagesCard(full)}
+      ${activityCard(full)}
+    </div>
+  </div>`;
+}
+
+function nextStepText(o) {
+  switch (o.status) {
+    case 'request': return 'Add the BOM lines below. The app parses each line into an order item, guesses the category and moves the order to BOM received.';
+    case 'bom_received': return 'Run supplier matching. The app scores every supplier against the BOM, picks the top matches and drafts outreach emails for your review.';
+    case 'supplier_matched': return 'Outreach drafts are ready in the Outbox. Review and send them, then confirm the supplier that can fill the order.';
+    case 'supplier_confirmed': return 'Build the quote. The app prices each item using your markup (or the unit prices you entered) and drafts the buyer email. Review it in the Outbox, then send it.';
+    case 'quote_sent': return 'The quote is with the buyer. When the buyer accepts, log their PO or reference below.';
+    case 'buyer_accepted': return 'Record the payment. Mark it pending until the money arrives, then confirm the payment to close the order.';
+    case 'payment_confirmed': return 'Order complete. Payment is confirmed and the activity log is saved.';
+    default: return '';
+  }
+}
+
+function bomCard(o, settings) {
+  const items = o.bom_items || [];
+  const markup = Number(settings.markup_percent || 0);
+  const editable = !['quote_sent', 'buyer_accepted', 'payment_confirmed'].includes(o.status);
+  const rows = items.map((it) => {
+    const eff = it.unit_price != null ? Number(it.unit_price) : (it.unit_cost != null ? Math.round(Number(it.unit_cost) * (1 + markup / 100) * 100) / 100 : null);
+    return `<div class="bom-item" data-item-row="${it.id}">
+      <div class="bom-item-head"><strong>${esc(it.description)}</strong>${it.category ? catChip(it.category) : ''}</div>
+      <div class="bom-item-fields">
+        <label><span>Qty</span><input class="input sm num" type="number" min="0" step="any" data-item-field="qty" data-item-id="${it.id}" value="${it.qty}" ${editable ? '' : 'disabled'}></label>
+        <label><span>Unit</span><input class="input sm" data-item-field="unit" data-item-id="${it.id}" value="${esc(it.unit || 'ea')}" ${editable ? '' : 'disabled'}></label>
+        <label><span>Unit cost $</span><input class="input sm num" type="number" min="0" step="0.01" placeholder="—" data-item-field="unit_cost" data-item-id="${it.id}" value="${it.unit_cost != null ? it.unit_cost : ''}" ${editable ? '' : 'disabled'}></label>
+        <label><span>Quote price $</span><input class="input sm num" type="number" min="0" step="0.01" placeholder="${it.unit_cost != null ? (Number(it.unit_cost) * (1 + markup / 100)).toFixed(2) : 'auto'}" data-item-field="unit_price" data-item-id="${it.id}" value="${it.unit_price != null ? it.unit_price : ''}" ${editable ? '' : 'disabled'}></label>
+        <div class="bom-line-total"><span>Line total</span><strong data-line-total="${it.id}">${eff != null ? money(eff * Number(it.qty || 0)) : '<span class="muted">TBD</span>'}</strong></div>
