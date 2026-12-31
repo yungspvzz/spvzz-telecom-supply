@@ -31,7 +31,7 @@ Useful commands:
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Start the server on port 3000 (or `PORT`) |
+| `npm start` | Prepare `public/app.js` and `public/us-states.json` if missing, then start the server on port 3000 (or `PORT`) |
 | `npm run dev` | Start with auto-restart on file changes |
 | `node scripts/smoke.mjs [url]` | End-to-end API check of the full pipeline (creates and deletes its own test order) |
 | `TEST_PASSWORD=<pw> node scripts/prod-check.mjs full` | Production-mode checks against a running `NODE_ENV=production` server: health check, password gate, secure cookie, data write. Then restart the server on the same `DATABASE_PATH` and run `... after-restart` to prove the data persisted |
@@ -105,7 +105,9 @@ Every step writes to the order's activity log.
 
 The app is one Node process plus a SQLite file. It runs on any host that gives you a persistent disk.
 
-**Render (recommended, and the phone-only path)** — `render.yaml` in this repo is a Render Blueprint that creates one Docker web service, a `/api/health` check, HTTPS, a generated `APP_PASSWORD` and a 1 GB persistent disk mounted at `/app/data` (database file `/app/data/app.db`). The Starter plan costs about $7/month plus $0.25/GB disk. For the exact phone steps, read [DEPLOY.md](DEPLOY.md).
+**Replit (free trial, phone-only)** — import the repo at replit.com/import. `.replit` runs `npm start`; `prestart` joins `public/app.js` from `build/parts/` and downloads `public/us-states.json` (empty-map fallback if offline). Set `APP_PASSWORD` in Replit Secrets. The SQLite file stays at `data/app.db` inside the Repl workspace. For the exact phone steps, read [REPLIT.md](REPLIT.md).
+
+**Render (paid, always-on, phone-only)** — `render.yaml` in this repo is a Render Blueprint that creates one Docker web service, a `/api/health` check, HTTPS, a generated `APP_PASSWORD` and a 1 GB persistent disk mounted at `/app/data` (database file `/app/data/app.db`). The Starter plan costs about $7/month plus $0.25/GB disk. For the exact phone steps, read [DEPLOY.md](DEPLOY.md).
 
 - Production is locked down by default: with `NODE_ENV=production` the app will not start unless `APP_PASSWORD` is set, and the session cookie is `HttpOnly`, `SameSite=Lax` and `Secure` behind HTTPS (the host's proxy sets `X-Forwarded-Proto`; the app trusts one proxy hop).
 - Render sets `PORT` (10000) itself; the Dockerfile sets `PORT=3000` for other hosts. The app listens on `process.env.PORT` on `0.0.0.0`.
@@ -124,9 +126,9 @@ docker run -d --name spvzz-supply -p 3000:3000 \
 
 **Any Node host**
 
-- Build: `npm ci --omit=dev` (no build step)
-- Start: `npm start`
-- Persistent disk: mount it at `data/` or set `DATABASE_PATH` to a path on it.
+- Install: `npm ci --omit=dev` (no compile step)
+- Start: `npm start` (runs `prestart` to prepare `public/app.js` and `public/us-states.json` if they are missing; `npm run build` does the same alone)
+- Persistent disk: mount it at `data/` or set `DATABASE_PATH` to a path on it. A relative `DATABASE_PATH` is resolved from the project root.
 - Set `APP_PASSWORD`, `APP_URL`, and (for Gmail) `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 - Put HTTPS in front (most hosts do this). Secure cookies and the Google redirect URI expect HTTPS in production. If the app sits behind a reverse proxy, forward `X-Forwarded-Proto` (the app trusts one proxy hop).
 
