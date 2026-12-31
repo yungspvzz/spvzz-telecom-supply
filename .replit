@@ -1,0 +1,23 @@
+# Replit config for Spvzz Telecom Supply.
+# Run button runs `npm start`; `prestart` builds public/app.js from build/parts and
+# prepares public/us-states.json. The app listens on 0.0.0.0:3000.
+run = "npm start"
+entrypoint = "server.js"
+modules = ["nodejs-24"]
+
+# Non-secret settings. APP_PASSWORD goes in Replit Secrets (Tools > Secrets), never here.
+[env]
+NODE_ENV = "production"
+DATABASE_PATH = "data/app.db"
+PORT = "3000"
+
+# Replit preview (external port 80) forwards to the app on port 3000.
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+# Optional later: Publish from Replit. Build prepares the large files first.
+[deployment]
+run = "npm start"
+build = "npm run build"
+deploymentTarget = "autoscale"
